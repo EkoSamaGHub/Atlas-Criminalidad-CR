@@ -832,22 +832,27 @@ ${warningMessages.length > 0 ? warningMessages.map((m, i) => `${i + 1}. ${m}`).j
   const reportFile = path.join(process.cwd(), ".watchdog-report.md");
   fs.writeFileSync(reportFile, issueBody, "utf-8");
 
+  // Only create GitHub issues in CI or when --escalate is explicitly passed
+  const shouldEscalate = process.env.CI === "true" || process.argv.includes("--escalate");
   let issueCreated = false;
-  try {
-    const out = execSync(
-      `gh issue create --title "${issueTitle.replace(/"/g, '\\"')}" --body-file "${reportFile}"`,
-      { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] }
-    ).trim();
-    console.error(`  Escalation: GitHub issue created → ${out}\n`);
-    issueCreated = true;
-  } catch {
-    console.error("  Escalation: gh CLI unavailable or not authenticated.");
-    console.error("  ── Full report saved to .watchdog-report.md ──");
-    console.error("  Manually open a GitHub issue with the contents of that file.\n");
-  } finally {
-    if (issueCreated && fs.existsSync(reportFile)) {
-      try { fs.unlinkSync(reportFile); } catch { /* ignore */ }
+  if (shouldEscalate) {
+    try {
+      const out = execSync(
+        `gh issue create --title "${issueTitle.replace(/"/g, '\\"')}" --body-file "${reportFile}"`,
+        { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] }
+      ).trim();
+      console.error(`  Escalation: GitHub issue created → ${out}\n`);
+      issueCreated = true;
+    } catch {
+      console.error("  Escalation: gh CLI unavailable or not authenticated.");
+      console.error("  ── Full report saved to .watchdog-report.md ──\n");
+    } finally {
+      if (issueCreated && fs.existsSync(reportFile)) {
+        try { fs.unlinkSync(reportFile); } catch { /* ignore */ }
+      }
     }
+  } else {
+    console.error("  Full report saved to .watchdog-report.md (pass --escalate to open a GitHub issue).\n");
   }
 
   process.exit(1);

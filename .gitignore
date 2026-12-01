@@ -47,3 +47,4 @@ next-env.d.ts
 
 # Watchdog escalation report (temp file, deleted after gh issue creation)
 .watchdog-report.md
+.claude/settings.local.json

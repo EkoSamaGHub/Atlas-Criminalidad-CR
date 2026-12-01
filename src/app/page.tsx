@@ -79,7 +79,9 @@ export default function HomePage() {
                 <p className="text-4xl font-black text-white tabular-nums mb-1">
                   {grandTotal.toLocaleString("es-CR")}
                 </p>
-                <p className="text-sm text-slate-400 mb-4">delitos registrados en Costa Rica</p>
+                <p className="text-sm text-slate-400 mb-4">
+                  {stats.countYearRange ? "delitos registrados en Costa Rica" : "tasa máx. provincial / 10k hab."}
+                </p>
 
                 {yoyChange !== null && (
                   <div className={`flex items-center gap-1.5 text-sm font-semibold mb-4 ${
@@ -95,8 +97,8 @@ export default function HomePage() {
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider mb-1">Provincia más afectada</p>
                     <p className="text-sm font-bold text-white">{topProvince.name}</p>
                     <p className="text-xs text-slate-400">
-                      {topProvince.rate} delitos / 100k hab.
-                      {topProvinceTotal > 0 && ` · ${topProvinceTotal.toLocaleString("es-CR")} total`}
+                      {topProvince.rate.toLocaleString("es-CR")} / 100k hab.
+                      {topProvinceTotal > 0 && ` · ${topProvinceTotal.toLocaleString("es-CR")} / 10k`}
                     </p>
                   </div>
                 )}
@@ -112,10 +114,10 @@ export default function HomePage() {
           <div className="max-w-7xl mx-auto px-6 py-10">
             <div className="flex items-center justify-between mb-5">
               <p className="text-xs text-slate-500 uppercase tracking-widest font-medium">
-                Delitos contabilizados ·{" "}
+                {stats.countYearRange ? "Delitos contabilizados" : "Tasas por 10,000 hab."} ·{" "}
                 {latestCountYear
                   ? `${latestCountPeriod} ${latestCountYear}`
-                  : `${stats.countYearRange?.[0]}–${stats.countYearRange?.[1]}`}
+                  : `${stats.countYearRange?.[0] ?? stats.yearRange[0]}–${stats.countYearRange?.[1] ?? stats.yearRange[1]}`}
               </p>
               {stats.countYearRange && (
                 <span className="text-xs text-slate-600">Conteos reales (Fuente: Atlas PDF OIJ)</span>
@@ -159,8 +161,8 @@ export default function HomePage() {
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
             <span>
               <strong className="text-slate-300">Tasas por 10k hab.</strong>{" "}
-              {stats.totalRateRecords > 0 ? "(2018–2022)" : ""} —
-              Anexos Estadísticos Excel OIJ/MSP · {stats.totalRateRecords.toLocaleString()} reg.
+              {stats.totalRateRecords > 0 ? `(${stats.yearRange[0]}–${stats.yearRange[1]})` : ""} —
+              Anexos Estadísticos Excel y PDF OIJ/MSP · {stats.totalRateRecords.toLocaleString()} reg.
             </span>
           </div>
           <Link href="/fuentes" className="ml-auto text-red-400 hover:text-red-300 font-medium">Ver fuentes →</Link>
@@ -343,7 +345,7 @@ function MiniBarChart({
       {points.map((pt) => {
         const pct = (pt.total / max) * 100;
         return (
-          <div key={pt.year} className="flex-1 flex flex-col items-center gap-1 group">
+          <div key={pt.year} className="flex-1 h-full flex flex-col justify-end items-center gap-1 group">
             <span className="text-xs text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums">
               {pt.total.toLocaleString("es-CR")}
             </span>

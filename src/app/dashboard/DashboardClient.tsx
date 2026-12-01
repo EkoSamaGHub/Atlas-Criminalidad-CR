@@ -65,7 +65,7 @@ export default function DashboardClient({ trend, cantons, provinces, crimeTotals
             </>
           ) : (
             <span className="px-2.5 py-1 rounded-full border border-amber-800 text-amber-400 bg-amber-950/40">
-              Tasas /10k · Anexos Excel OIJ 2018–2022
+              Tasas /10k · Anexos OIJ/MSP {stats.yearRange[0]}–{stats.yearRange[1]}
             </span>
           )}
         </div>

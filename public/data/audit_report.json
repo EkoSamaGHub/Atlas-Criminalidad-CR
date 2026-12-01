@@ -1,0 +1,948 @@
+{
+  "generatedAt": "2026-12-01T22:16:48.411019Z",
+  "rawExtracted": 26569,
+  "afterDeduplication": 25273,
+  "finalRecords": 25791,
+  "files": [
+    {
+      "file": "anexo_atlas_oij_2018_0.json",
+      "type": "excel_json",
+      "records": 1280,
+      "years": [
+        2018
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_atlas_oij_i_semestre_2020_0.json",
+      "type": "excel_json",
+      "records": 1183,
+      "years": [
+        2020
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_estadistico_msp_2018_0.json",
+      "type": "excel_json",
+      "records": 1638,
+      "years": [
+        2018
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_estadistico_oij_2020_0.json",
+      "type": "excel_json",
+      "records": 1191,
+      "years": [
+        2020
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_estadistico_oij_2021.json",
+      "type": "excel_json",
+      "records": 1215,
+      "years": [
+        2021
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_estadistico_oij_2022.json",
+      "type": "excel_json",
+      "records": 1331,
+      "years": [
+        2022
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_mapas_de_conglomerados_1.json",
+      "type": "excel_json",
+      "records": 1401,
+      "years": [
+        2019
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_msp_2021_0.json",
+      "type": "excel_json",
+      "records": 1676,
+      "years": [
+        2021
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "anexo_msp_2022.json",
+      "type": "excel_json",
+      "records": 1673,
+      "years": [
+        2022
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "1-perfil_del_victimario_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "10-atlas_oij_2016_vfinal_1.pdf",
+      "type": "pdf",
+      "records": 1226,
+      "years": [
+        2016
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "11-infografia_homicidios_2016_0_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "13-atlas_oij_2016_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "14-atlas_delitos_2015_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "15-infografia_homicidios_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "16-directorio_de_ong_por_la_paz_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "17-pme_ampliado_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "18-atlas_de_delitos_y_acciones_2015_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "19-anexo_atlas_distrital_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "2-perfil_del_victimario_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "21-informe2_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "22-informe3_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "23-informe4_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "24-informe5_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "25-informe6_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "26-informe7_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "27-informe8_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "28-informe9_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "29-informe10_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "3-atalas_de_ocurrencia_de_delitos_2016_0.pdf",
+      "type": "pdf",
+      "records": 2776,
+      "years": [
+        2016
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "30-informe11_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "31-informe12_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "4-idh2016_alc_f_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "5-idh2016_f_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "6-idh2016_mujeres_f_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "7-idh2016_na_f_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "8-perfil_homicidios_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "9-paper_oij_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "analisis_i_semestre_2020_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ANEXO ESTADÍSTICO ATLAS DE APREHENSIONES MSP 2023.pdf",
+      "type": "pdf",
+      "records": 1662,
+      "years": [
+        2023
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "Anexo OIJ 2023.pdf",
+      "type": "pdf",
+      "records": 1281,
+      "years": [
+        2023
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "ANEXO_ESTADISTICO_I_SEMESTRE_2024.pdf",
+      "type": "pdf",
+      "records": 1044,
+      "years": [
+        2024
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "Análisis de delitos contra la propiedad, 2025.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de delitos OIJ I trimestre 2025.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de delitos varios, I cuatrimestre de 2026.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de Homicidios Dolosos, 2025 (2).pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de Infracciones a las Leyes, MSP_VF.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ATLAS 2023.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ATLAS 2024_Y_ANEXO_0.pdf",
+      "type": "pdf",
+      "records": 932,
+      "years": [
+        2024
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "ATLAS 2025_total_1.pdf",
+      "type": "pdf",
+      "records": 1266,
+      "years": [
+        2025
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "ATLAS APREHENSIONES MSP 2023.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Atlas Cartográfico Homicidios Delincuencia organizada, 2010-2023.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ATLAS I Sem 2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ATLAS I-2025_y_anexo.pdf",
+      "type": "pdf",
+      "records": 1051,
+      "years": [
+        2025
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "ATLAS MSP 2025_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ATLAS MSP 2025_1.pdf",
+      "type": "pdf",
+      "records": 1560,
+      "years": [
+        2025
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "ATLAS Y ANEXO MSP 2024.pdf",
+      "type": "pdf",
+      "records": 1183,
+      "years": [
+        2024
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7
+    },
+    {
+      "file": "atlas_2018_0_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_2019_i_parte_0_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_2019_ii_parte_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_conglomerados_oij_2022.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_de_actuaciones_policiales_2018_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_i_semestre_2020_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_msp.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_msp_2021_final_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_oij_2020_web_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_oij_2021_final_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "atlas_puntos_oij_2023.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "comesco_desplegable_11x17.cleaned_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "conceptualizacion_agenda_18_abril_2018_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Delitos contra la propiedad 2019-2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Documento Indicadores COMESCO_2024_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "estado_suicidio_cr_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "fichasfinales_metadatos_ultima_version_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "figura-1-ods-a2_2.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "grant-continuum-30-marzo-2017_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "hnn_2016_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "homicidios dolosos 20204_v09 de septiembre.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "homicidios_dolosos_2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "iccs_spanish_2016_web_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ICSC 2025_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ICSC_2025_RESUMEN_METODOLOGICO.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "indicadores_seguimiento_violencia_Costa_Rica_web_1.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "infografia-violencia_contra_las_mujeres_13.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "infografia_iccs_1.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "infografia_juventud_y_violencia_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Informe_casos_de_suicidios_del_año_2024_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ISC_2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "juventud_y_violencia_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "JUVENTUDES_Y_VIOLENCIAS_2019_2023_COMESCO.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "masculinidades_y_tendencias_delictivas_en_costa_rica_1.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Mesa Técnica Muertes Accidentes de Tránsito_Presentación.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Mesa Técnica Muertes Accidentes_Final_2.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "odm_mundo_que_queremos_1_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "op-homicidios-4t-2023-cr-esp[1].pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "pnud_modulo_de_victimizacion_de_la_encuesta_nacional_de_hogares_compressed_12octubre.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "PPT_ Informe anual_Investigación de casos de suicidios_2024_web.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ppt_cr_dataccion_5_julio_2022_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ppt_dataccion_6t.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ppt_dataccion_fase3_cr_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Presentación_Indicadores_seguridad_ciudadana_2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "resumen_grafico_de_suicidio_en_costa_rica_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "seguridad_ciudadana_enero_junio_2020_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Trafico y consumo de sustancis ilicitas COMESCO 2025_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "victimizacion_en_la_region_chorotega_2014-2018_24-10-2020_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "victimizacion_en_la_region_chorotega_2014-2018ppt_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Violencia_contra_las_mujeres_2020_2022_ppt.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "violencia_y_delito_en_el_espacio_urbano_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    }
+  ]
+}

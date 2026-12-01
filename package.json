@@ -8,9 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "scrape": "tsx scripts/scrape.ts",
-    "process": "tsx scripts/process.ts",
-    "extract-pdfs": "python scripts/extract_pdfs.py",
-    "update-data": "tsx scripts/scrape.ts && python scripts/extract_pdfs.py && tsx scripts/process.ts",
+    "process": "python scripts/scan_documents.py",
+    "extract-pdfs": "python scripts/scan_documents.py --download-pdfs",
+    "scan": "python scripts/scan_documents.py",
+    "update-data": "python scripts/scan_documents.py --download-pdfs && tsx scripts/validate-data.ts",
     "validate": "tsx scripts/validate-data.ts"
   },
   "dependencies": {

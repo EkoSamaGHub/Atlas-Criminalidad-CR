@@ -277,7 +277,10 @@ export function getProvinces(): { provinces: ProvinceData[]; isReal: boolean } {
     ) as Record<CrimeCategory, number>;
 
     const total = Object.values(crimes).reduce((s, v) => s + v, 0);
-    const rate  = parseFloat(((total / meta.population) * 100000).toFixed(1));
+    const isRatePool = provCount.length === 0;
+    const rate = isRatePool
+      ? parseFloat((total * 10).toFixed(1)) // rate_per_10k * 10 = rate_per_100k
+      : parseFloat(((total / meta.population) * 100000).toFixed(1));
     const dataYear = effectiveYear(pool, globalYear);
 
     // Trend: compare two most recent years that share the same dominant crime type
