@@ -1,8 +1,48 @@
 {
-  "generatedAt": "2026-12-01T22:16:48.411019Z",
-  "rawExtracted": 26569,
-  "afterDeduplication": 25273,
-  "finalRecords": 25791,
+  "generatedAt": "2026-12-03T16:47:45.836971Z",
+  "rawExtracted": 23650,
+  "afterDeduplication": 22419,
+  "finalRecords": 22881,
+  "sourceFlags": [
+    {
+      "year": 2021,
+      "period": "Anual",
+      "crimeType": "violencia_domestica",
+      "source": "anexo_msp_2021_0.json",
+      "reason": "En la hoja oficial del MSP de 2021 los títulos de las columnas están en otro orden. Reordenamos drogas y armas con seguridad, pero violencia doméstica y violencia contra las mujeres se parecen tanto que no podemos asegurar cuál es cuál."
+    },
+    {
+      "year": 2021,
+      "period": "Anual",
+      "crimeType": "penalizacion_violencia",
+      "source": "anexo_msp_2021_0.json",
+      "reason": "En la hoja oficial del MSP de 2021 los títulos de las columnas están en otro orden. Reordenamos drogas y armas con seguridad, pero violencia doméstica y violencia contra las mujeres se parecen tanto que no podemos asegurar cuál es cuál."
+    },
+    {
+      "year": 2024,
+      "period": "Anual",
+      "crimeType": "hurto",
+      "source": "ATLAS 2024_Y_ANEXO_0",
+      "columns": [
+        "TACHA DE VEHÍCUO"
+      ],
+      "reason": "En la tabla oficial de 2024, una de las 2 columnas que forman hurtos no corresponde a sus distritos: sus números no cuadran con la población de cada distrito."
+    },
+    {
+      "year": 2024,
+      "period": "Anual",
+      "crimeType": "robo",
+      "source": "ATLAS 2024_Y_ANEXO_0",
+      "columns": [
+        "ASALTO A VIVIENDA",
+        "ASALTO A EDIFICACION",
+        "ROBO A EDIFICACIÓN",
+        "ROBO DE VEHÍCULO",
+        "ROBO A VIVIENDA"
+      ],
+      "reason": "En la tabla oficial de 2024, 5 de las 6 columnas que forman robos y asaltos no corresponden a sus distritos: sus números no cuadran con la población de cada distrito."
+    }
+  ],
   "files": [
     {
       "file": "anexo_atlas_oij_2018_0.json",
@@ -363,38 +403,152 @@
     {
       "file": "ANEXO ESTADÍSTICO ATLAS DE APREHENSIONES MSP 2023.pdf",
       "type": "pdf",
-      "records": 1662,
+      "records": 1432,
       "years": [
         2023
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 467,
+        "columns": [
+          "INFRACCIÓN A LA LEY CONTRA LA VIOLENCIA DOMÉSTICA",
+          "INFRACCIÓN A LA LEY DE ARMAS Y EXPLOSIVOS",
+          "INFRACCIÓN A LA LPVCM",
+          "INFRACCIÓN A LA LEY DE PSICOTRÓPICOS"
+        ],
+        "decimals": 1,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "INFRACCIÓN A LA LEY CONTRA LA VIOLENCIA DOMÉSTICA": 0.99,
+          "INFRACCIÓN A LA LEY DE ARMAS Y EXPLOSIVOS": 1.0,
+          "INFRACCIÓN A LA LPVCM": 1.0,
+          "INFRACCIÓN A LA LEY DE PSICOTRÓPICOS": 1.0
+        },
+        "brokenColumns": [],
+        "rowsMoved": 0,
+        "rowsMatchPopulation": 305,
+        "rowsBetweenMatches": 102,
+        "rowsTested": 418,
+        "rowsDropped": 60
+      },
+      "notes": [
+        "60 filas no pasan la prueba de población y quedan fuera."
+      ]
     },
     {
       "file": "Anexo OIJ 2023.pdf",
       "type": "pdf",
-      "records": 1281,
+      "records": 1176,
       "years": [
         2023
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 467,
+        "columns": [
+          "Asalto",
+          "Homicidio doloso",
+          "Hurto",
+          "Robo",
+          "Robo de vehículo",
+          "Tacha de vehículo",
+          "Violación o tentativa de violación"
+        ],
+        "decimals": 1,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "Asalto": 1.0,
+          "Homicidio doloso": 0.99,
+          "Hurto": 1.0,
+          "Robo": 1.0,
+          "Robo de vehículo": 1.0,
+          "Tacha de vehículo": 1.0,
+          "Violación o tentativa de violación": 1.0
+        },
+        "brokenColumns": [],
+        "rowsMoved": 412,
+        "rowsMatchPopulation": 378,
+        "rowsBetweenMatches": 55,
+        "rowsTested": 418,
+        "rowsDropped": 34
+      },
+      "notes": [
+        "En la tabla oficial, los números de 412 distritos están en la fila de otro distrito (corridos unas filas). Los devolvimos a su distrito: la población detrás de cada fila lo confirma.",
+        "34 filas no pasan la prueba de población y quedan fuera."
+      ]
     },
     {
       "file": "ANEXO_ESTADISTICO_I_SEMESTRE_2024.pdf",
       "type": "pdf",
-      "records": 1044,
-      "years": [
-        2024
-      ],
-      "units": [
-        "rate_per_10k"
-      ],
-      "provinces": 7
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0,
+      "checks": {
+        "rows": 467,
+        "columns": [
+          "Asalto a edificación",
+          "Asalto a persona",
+          "Asalto a vivienda",
+          "Homicidio doloso",
+          "Hurto",
+          "Robo a edificación",
+          "Robo a vivienda",
+          "Robo de vehículo",
+          "Tacha de vehículo",
+          "Violación o tentativa de violación"
+        ],
+        "decimals": 1,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "Asalto a edificación": 0.46,
+          "Asalto a persona": 0.47,
+          "Asalto a vivienda": 0.34,
+          "Homicidio doloso": 0.43,
+          "Hurto": 0.54,
+          "Robo a edificación": 0.48,
+          "Robo a vivienda": 0.49,
+          "Robo de vehículo": 0.52,
+          "Tacha de vehículo": 0.49,
+          "Violación o tentativa de violación": 0.35
+        },
+        "brokenColumns": [
+          "Asalto a edificación",
+          "Asalto a persona",
+          "Asalto a vivienda",
+          "Homicidio doloso",
+          "Hurto",
+          "Robo a edificación",
+          "Robo a vivienda",
+          "Robo de vehículo",
+          "Tacha de vehículo",
+          "Violación o tentativa de violación"
+        ],
+        "rowsMoved": 97,
+        "rowsMatchPopulation": 34,
+        "rowsBetweenMatches": 77,
+        "rowsTested": 335,
+        "rowsDropped": 356,
+        "rejected": true
+      },
+      "notes": [
+        "Las tasas de esta tabla no corresponden a la población de sus distritos (solo 34 de 335 filas coinciden). No se usa."
+      ]
     },
     {
       "file": "Análisis de delitos contra la propiedad, 2025.pdf",
@@ -447,26 +601,107 @@
     {
       "file": "ATLAS 2024_Y_ANEXO_0.pdf",
       "type": "pdf",
-      "records": 932,
+      "records": 852,
       "years": [
         2024
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 477,
+        "columns": [
+          "ASALTO A PERSONA",
+          "ASALTO A VIVIENDA",
+          "ASALTO A EDIFICACION",
+          "TACHA DE VEHÍCUO",
+          "HURTOS",
+          "ROBO A EDIFICACIÓN",
+          "ROBO DE VEHÍCULO",
+          "ROBO A VIVIENDA"
+        ],
+        "decimals": 2,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "ASALTO A PERSONA": 0.93,
+          "ASALTO A VIVIENDA": 0.36,
+          "ASALTO A EDIFICACION": 0.04,
+          "TACHA DE VEHÍCUO": 0.41,
+          "HURTOS": 0.93,
+          "ROBO A EDIFICACIÓN": 0.55,
+          "ROBO DE VEHÍCULO": 0.5,
+          "ROBO A VIVIENDA": 0.49
+        },
+        "brokenColumns": [
+          "ASALTO A VIVIENDA",
+          "ASALTO A EDIFICACION",
+          "TACHA DE VEHÍCUO",
+          "ROBO A EDIFICACIÓN",
+          "ROBO DE VEHÍCULO",
+          "ROBO A VIVIENDA"
+        ],
+        "rowsMoved": 0,
+        "rowsMatchPopulation": 187,
+        "rowsBetweenMatches": 250,
+        "rowsTested": 305,
+        "rowsDropped": 40
+      },
+      "notes": [
+        "40 filas no pasan la prueba de población y quedan fuera.",
+        "6 de las 8 columnas no corresponden a sus distritos (asalto a vivienda, asalto a edificacion, tacha de vehícuo, robo a edificación, robo de vehículo, robo a vivienda). Los delitos que las usan quedan como dudosos en este año."
+      ]
     },
     {
       "file": "ATLAS 2025_total_1.pdf",
       "type": "pdf",
-      "records": 1266,
+      "records": 1183,
       "years": [
         2025
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 479,
+        "columns": [
+          "Homicidio doloso",
+          "Violación/ten tativa de",
+          "Hurtos",
+          "Asalto a vivienda",
+          "asalto a persona",
+          "aalto edificación",
+          "robo edificación",
+          "Robo a vivienda",
+          "Tacha",
+          "Robo de vehículos"
+        ],
+        "decimals": 2,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "oneStep": 6.238303,
+        "impliedPopulation": 1603,
+        "rowsKept": 426,
+        "rowsWithoutPopulation": 53,
+        "halfYearCompared": 926,
+        "halfYearHigher": 4,
+        "caseTotals": {
+          "homicidio": 873,
+          "violacion": 393,
+          "hurto": 17448,
+          "robo": 20218
+        }
+      },
+      "notes": [
+        "La tabla oficial calculó todas las tasas con una sola población (1603 personas) para todos los distritos. Recuperamos los casos y calculamos cada tasa con la población de su distrito.",
+        "53 distritos quedan fuera porque no tenemos su población confirmada."
+      ]
     },
     {
       "file": "ATLAS APREHENSIONES MSP 2023.pdf",
@@ -495,14 +730,54 @@
     {
       "file": "ATLAS I-2025_y_anexo.pdf",
       "type": "pdf",
-      "records": 1051,
+      "records": 1064,
       "years": [
         2025
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 483,
+        "columns": [
+          "ASALTO A EDIFICACION",
+          "ASALTO A PERSONAS",
+          "ASALTO A VIVIENDAS",
+          "DELITOS SEXUALE S",
+          "HOMICIDIOS",
+          "HURTOS",
+          "ROBO A EDIFICACION",
+          "ROBO A VIVIENDAS",
+          "TACHA VEHICULOS",
+          "VIOLACIONES"
+        ],
+        "decimals": 2,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "ASALTO A EDIFICACION": 1.0,
+          "ASALTO A PERSONAS": 1.0,
+          "ASALTO A VIVIENDAS": 1.0,
+          "HOMICIDIOS": 1.0,
+          "HURTOS": 1.0,
+          "ROBO A EDIFICACION": 1.0,
+          "ROBO A VIVIENDAS": 1.0,
+          "TACHA VEHICULOS": 1.0,
+          "VIOLACIONES": 1.0
+        },
+        "brokenColumns": [],
+        "rowsMoved": 0,
+        "rowsMatchPopulation": 339,
+        "rowsBetweenMatches": 143,
+        "rowsTested": 347,
+        "rowsDropped": 1
+      },
+      "notes": [
+        "1 fila no pasa la prueba de población y queda fuera."
+      ]
     },
     {
       "file": "ATLAS MSP 2025_0.pdf",
@@ -515,26 +790,69 @@
     {
       "file": "ATLAS MSP 2025_1.pdf",
       "type": "pdf",
-      "records": 1560,
-      "years": [
-        2025
-      ],
-      "units": [
-        "rate_per_10k"
-      ],
-      "provinces": 7
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0,
+      "checks": {
+        "rows": 488,
+        "columns": [
+          "Tasa Ley de Psicotrópicos",
+          "Tasa Ley Armas y Explos.",
+          "Tasa Ley Violencia Doméstica",
+          "Tasa LPVCM"
+        ],
+        "decimals": 3,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "rescaled": true
+      },
+      "notes": [
+        "La tabla oficial no trae tasas: cada columna está reescalada de 0 a 1 (el distrito más alto vale 1). No se puede comparar con otros años, así que no se usa."
+      ]
     },
     {
       "file": "ATLAS Y ANEXO MSP 2024.pdf",
       "type": "pdf",
-      "records": 1183,
+      "records": 1353,
       "years": [
         2024
       ],
       "units": [
         "rate_per_10k"
       ],
-      "provinces": 7
+      "provinces": 7,
+      "checks": {
+        "rows": 477,
+        "columns": [
+          "LVcM",
+          "VIOLENCIA DOMESTICA",
+          "ARMAS Y EXPLOSIVOS",
+          "PSICOTROPICOS"
+        ],
+        "decimals": 2,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "LVcM": 1.0,
+          "VIOLENCIA DOMESTICA": 1.0,
+          "ARMAS Y EXPLOSIVOS": 1.0,
+          "PSICOTROPICOS": 1.0
+        },
+        "brokenColumns": [],
+        "rowsMoved": 0,
+        "rowsMatchPopulation": 344,
+        "rowsBetweenMatches": 128,
+        "rowsTested": 383,
+        "rowsDropped": 5
+      },
+      "notes": [
+        "5 filas no pasan la prueba de población y quedan fuera."
+      ]
     },
     {
       "file": "atlas_2018_0_0.pdf",

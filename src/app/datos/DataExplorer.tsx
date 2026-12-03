@@ -1,270 +1,646 @@
 "use client";
-import { useState, useMemo, useCallback } from "react";
-import type { CrimeRecord, DataStats } from "@/lib/data";
+
+import { useCallback, useId, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Download,
+  Search,
+  SlidersHorizontal,
+  TriangleAlert,
+} from "lucide-react";
+import type { CrimeRecord } from "@/lib/data";
 import { CRIME_COLORS } from "@/lib/categories";
-
-const CRIME_LABELS: Record<string, string> = {
-  homicidio: "Homicidio",
-  robo: "Robo",
-  hurto: "Hurto",
-  narcotrafico: "Narcotráfico",
-  violacion: "Violación",
-  agresion: "Agresión",
-  extorsion: "Extorsión",
-  penalizacion_violencia: "Penalización de la violencia",
-  violencia_domestica: "Violencia doméstica",
-};
-
-function crimeLabel(key: string): string {
-  return CRIME_LABELS[key] ?? key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
+import { CRIMES, isCrimeKey, recordKey, searchKey } from "@/lib/crimes";
 
 const PAGE_SIZE = 100;
 
-type SortKey = keyof CrimeRecord;
+type SortKey = "year" | "period" | "province" | "canton" | "district" | "crimeType" | "count" | "source";
+type Unit = "count" | "rate_per_10k";
 
-export default function DataExplorer({ records, stats }: { records: CrimeRecord[]; stats: DataStats }) {
-  const [yearFilter,   setYearFilter]   = useState<number[]>([]);
-  const [provFilter,   setProvFilter]   = useState<string[]>([]);
-  const [crimeFilter,  setCrimeFilter]  = useState<string[]>([]);
+const nf = new Intl.NumberFormat("es-CR");
+const nfValue = new Intl.NumberFormat("es-CR", { maximumFractionDigits: 2 });
+const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
+
+const fmt = (n: number) => nf.format(n);
+
+function crimeLabel(key: string): string {
+  if (isCrimeKey(key)) return CRIMES[key].name;
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+const PERIOD_LABELS: Record<string, string> = { Anual: "Año completo", "I Semestre": "Primer semestre" };
+const periodLabel = (p: string) => PERIOD_LABELS[p] ?? p;
+
+const unitOf = (r: CrimeRecord): Unit => r.unit ?? "count";
+const UNIT_LABELS: Record<Unit, string> = {
+  rate_per_10k: "Tasa por 10 000 hab.",
+  count: "Conteo de casos",
+};
+const UNIT_SHORT: Record<Unit, string> = { rate_per_10k: "tasa", count: "casos" };
+
+const SORT_LABELS: Record<SortKey, string> = {
+  year: "año",
+  period: "período",
+  province: "provincia",
+  canton: "cantón",
+  district: "distrito",
+  crimeType: "delito",
+  count: "valor",
+  source: "archivo de origen",
+};
+
+function compareRecords(a: CrimeRecord, b: CrimeRecord, key: SortKey, asc: boolean): number {
+  const av = key === "crimeType" ? crimeLabel(a.crimeType) : a[key];
+  const bv = key === "crimeType" ? crimeLabel(b.crimeType) : b[key];
+  // Empty values always go last, whatever the direction.
+  if (av === null || av === undefined) return bv === null || bv === undefined ? 0 : 1;
+  if (bv === null || bv === undefined) return -1;
+  const cmp =
+    typeof av === "number" && typeof bv === "number" ? av - bv : collator.compare(String(av), String(bv));
+  return asc ? cmp : -cmp;
+}
+
+function toggle<T>(arr: T[], val: T): T[] {
+  return arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val];
+}
+
+/**
+ * Results of the site's automatic data checks, as "crime|year" keys.
+ * nat: the whole country is off that year; prov: "crime|year|Province";
+ * dist: the district tables of that year failed a check; rows: single rows
+ * (recordKey) whose value is far off the district's other years.
+ */
+export interface DoubtKeys {
+  nat: string[];
+  prov: string[];
+  dist: string[];
+  rows?: string[];
+}
+
+export default function DataExplorer({ records, doubt }: { records: CrimeRecord[]; doubt?: DoubtKeys }) {
+  const [yearFilter, setYearFilter] = useState<number[]>([]);
+  const [provFilter, setProvFilter] = useState<string[]>([]);
+  const [crimeFilter, setCrimeFilter] = useState<string[]>([]);
   const [periodFilter, setPeriodFilter] = useState<string[]>([]);
-  const [unitFilter,   setUnitFilter]   = useState<string[]>([]);
-  const [search,       setSearch]       = useState("");
-  const [sortKey,      setSortKey]      = useState<SortKey>("year");
-  const [sortAsc,      setSortAsc]      = useState(false);
-  const [page,         setPage]         = useState(1);
+  const [unitFilter, setUnitFilter] = useState<Unit[]>([]);
+  const [search, setSearch] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("year");
+  const [sortAsc, setSortAsc] = useState(false);
+  const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  const allYears   = useMemo(() => [...new Set(records.map((r) => r.year))].sort((a, b) => b - a), [records]);
-  const allProvs   = useMemo(() => [...new Set(records.map((r) => r.province))].sort(), [records]);
-  const allCrimes  = useMemo(() => [...new Set(records.map((r) => r.crimeType))].sort(), [records]);
-  const allPeriods = useMemo(() => [...new Set(records.map((r) => r.period))].sort(), [records]);
-  const allUnits   = useMemo(() => [...new Set(records.map((r) => r.unit ?? "count"))].sort(), [records]);
+  const uid = useId();
+  const searchId = `${uid}-buscar`;
+  const searchHintId = `${uid}-buscar-ayuda`;
+  const filtersId = `${uid}-filtros`;
+  const captionId = `${uid}-tabla`;
+
+  const allYears = useMemo(() => [...new Set(records.map((r) => r.year))].sort((a, b) => b - a), [records]);
+  const allProvs = useMemo(() => [...new Set(records.map((r) => r.province))].sort(collator.compare), [records]);
+  const allCrimes = useMemo(
+    () => [...new Set(records.map((r) => r.crimeType))].sort((a, b) => collator.compare(crimeLabel(a), crimeLabel(b))),
+    [records],
+  );
+  const allPeriods = useMemo(() => [...new Set(records.map((r) => r.period))].sort(collator.compare), [records]);
+  const allUnits = useMemo(() => [...new Set(records.map(unitOf))].sort(), [records]);
+
+  const isDoubtful = useMemo(() => {
+    const nat = new Set(doubt?.nat);
+    const prov = new Set(doubt?.prov);
+    const dist = new Set(doubt?.dist);
+    const rows = new Set(doubt?.rows);
+    return (r: CrimeRecord) => {
+      const k = `${r.crimeType}|${r.year}`;
+      return (
+        nat.has(k) ||
+        prov.has(`${k}|${r.province}`) ||
+        (!!(r.canton || r.district) && dist.has(k)) ||
+        rows.has(recordKey(r))
+      );
+    };
+  }, [doubt]);
+
+  // One accent-free search string per row, built once.
+  const haystacks = useMemo(
+    () =>
+      records.map((r) =>
+        searchKey(
+          [r.province, r.canton ?? "", r.district ?? "", r.crimeType, crimeLabel(r.crimeType), r.source].join(" "),
+        ),
+      ),
+    [records],
+  );
 
   const filtered = useMemo(() => {
-    let r = records;
-    if (yearFilter.length)   r = r.filter((x) => yearFilter.includes(x.year));
-    if (provFilter.length)   r = r.filter((x) => provFilter.includes(x.province));
-    if (crimeFilter.length)  r = r.filter((x) => crimeFilter.includes(x.crimeType));
-    if (periodFilter.length) r = r.filter((x) => periodFilter.includes(x.period));
-    if (unitFilter.length)   r = r.filter((x) => unitFilter.includes(x.unit ?? "count"));
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      r = r.filter((x) =>
-        x.province.toLowerCase().includes(q) ||
-        (x.canton ?? "").toLowerCase().includes(q) ||
-        (x.district ?? "").toLowerCase().includes(q) ||
-        x.crimeType.toLowerCase().includes(q) ||
-        x.source.toLowerCase().includes(q)
-      );
+    const terms = searchKey(search).split(" ").filter(Boolean);
+    const out: CrimeRecord[] = [];
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      if (yearFilter.length && !yearFilter.includes(r.year)) continue;
+      if (provFilter.length && !provFilter.includes(r.province)) continue;
+      if (crimeFilter.length && !crimeFilter.includes(r.crimeType)) continue;
+      if (periodFilter.length && !periodFilter.includes(r.period)) continue;
+      if (unitFilter.length && !unitFilter.includes(unitOf(r))) continue;
+      if (terms.length && !terms.every((t) => haystacks[i].includes(t))) continue;
+      out.push(r);
     }
-    return [...r].sort((a, b) => {
-      const av = a[sortKey], bv = b[sortKey];
-      if (av === null || av === undefined) return 1;
-      if (bv === null || bv === undefined) return -1;
-      const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-      return sortAsc ? cmp : -cmp;
-    });
-  }, [records, yearFilter, provFilter, crimeFilter, periodFilter, unitFilter, search, sortKey, sortAsc]);
+    return out.sort((a, b) => compareRecords(a, b, sortKey, sortAsc));
+  }, [records, haystacks, yearFilter, provFilter, crimeFilter, periodFilter, unitFilter, search, sortKey, sortAsc]);
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const countOnlyTotal = filtered.filter((r) => (r.unit ?? "count") === "count").reduce((s, r) => s + r.count, 0);
-  const hasRateRecords = filtered.some((r) => r.unit === "rate_per_10k");
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+  const start = (current - 1) * PAGE_SIZE;
+  const visible = filtered.slice(start, start + PAGE_SIZE);
+
+  const countOnlyTotal = useMemo(
+    () => filtered.reduce((s, r) => (unitOf(r) === "count" ? s + r.count : s), 0),
+    [filtered],
+  );
+  const hasRateRecords = useMemo(() => filtered.some((r) => unitOf(r) === "rate_per_10k"), [filtered]);
+  const doubtfulCount = useMemo(() => filtered.reduce((n, r) => n + (isDoubtful(r) ? 1 : 0), 0), [filtered, isDoubtful]);
+
+  const chipCount =
+    yearFilter.length + provFilter.length + crimeFilter.length + periodFilter.length + unitFilter.length;
+  const anyActive = chipCount > 0 || search.trim() !== "";
 
   const sort = (key: SortKey) => {
     if (key === sortKey) setSortAsc((v) => !v);
-    else { setSortKey(key); setSortAsc(false); }
+    else {
+      setSortKey(key);
+      setSortAsc(false);
+    }
     setPage(1);
   };
 
-  const toggleArr = <T,>(arr: T[], val: T, set: (v: T[]) => void) => {
-    set(arr.includes(val) ? arr.filter((x) => x !== val) : [...arr, val]);
+  const clearAll = () => {
+    setYearFilter([]);
+    setProvFilter([]);
+    setCrimeFilter([]);
+    setPeriodFilter([]);
+    setUnitFilter([]);
+    setSearch("");
     setPage(1);
+  };
+
+  const goTo = (p: number) => {
+    setPage(p);
+    resultsRef.current?.scrollIntoView({ block: "start" });
   };
 
   const exportCSV = useCallback(() => {
-    const header = ["year","period","province","canton","district","crimeType","count","unit","source"];
+    const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+    const header = ["year", "period", "province", "canton", "district", "crimeType", "count", "unit", "doubtful", "source"];
     const rows = filtered.map((r) =>
-      [r.year, r.period, `"${r.province}"`, `"${r.canton ?? ""}"`, `"${r.district ?? ""}"`, r.crimeType, r.count, r.unit ?? "count", `"${r.source}"`].join(",")
+      [
+        r.year,
+        q(r.period),
+        q(r.province),
+        q(r.canton ?? ""),
+        q(r.district ?? ""),
+        r.crimeType,
+        r.count,
+        unitOf(r),
+        isDoubtful(r) ? "true" : "false",
+        q(r.source),
+      ].join(","),
     );
-    const blob = new Blob([header.join(",") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    // The BOM lets Excel read accents (San José) correctly.
+    const blob = new Blob(["﻿" + header.join(",") + "\n" + rows.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "atlas_criminalidad_cr_datos.csv";
-    a.click(); URL.revokeObjectURL(url);
-  }, [filtered]);
-
-  const Th = ({ label, k }: { label: string; k: SortKey }) => (
-    <th className="px-3 py-3 font-medium cursor-pointer hover:text-white transition-colors select-none whitespace-nowrap"
-      onClick={() => sort(k)}>
-      {label}{sortKey === k ? (sortAsc ? " ↑" : " ↓") : ""}
-    </th>
-  );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "atlas_criminalidad_cr_datos.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [filtered, isDoubtful]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Explorador de Datos</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            {records.length.toLocaleString("es-CR")} registros totales ·{" "}
-            {filtered.length.toLocaleString("es-CR")} filtrados ·{" "}
-            {countOnlyTotal.toLocaleString("es-CR")} delitos contabilizados
-            {hasRateRecords && <span className="text-amber-500/80 text-xs ml-1">(excluye tasas /10k)</span>}
-          </p>
+    <>
+      {/* Search */}
+      <div className="mt-8 max-w-2xl">
+        <label htmlFor={searchId} className="block font-bold text-ink">
+          Buscar
+        </label>
+        <p id={searchHintId} className="text-sm text-ink-3">
+          Un lugar, un delito o un archivo. Por ejemplo: «Carmen robos» o «Limón 2022».
+        </p>
+        <div className="relative mt-2">
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-3" />
+          <input
+            id={searchId}
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            aria-describedby={searchHintId}
+            autoComplete="off"
+            className="min-h-12 w-full rounded-lg border border-ink-3/80 bg-surface pl-10 pr-3 text-base text-ink placeholder:text-ink-3"
+          />
         </div>
-        <button onClick={exportCSV}
-          className="flex items-center gap-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300 text-sm font-medium px-4 py-2 transition-colors">
-          ↓ Exportar CSV ({filtered.length.toLocaleString("es-CR")} filas)
-        </button>
       </div>
 
       {/* Filters */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Search */}
-        <div className="lg:col-span-4">
-          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Buscar por provincia, cantón, tipo de delito o fuente…"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 text-slate-200 text-sm px-4 py-2.5 placeholder-slate-500 focus:outline-none focus:border-slate-500" />
-        </div>
+      <button
+        type="button"
+        onClick={() => setShowFilters((v) => !v)}
+        aria-expanded={showFilters}
+        aria-controls={filtersId}
+        className="btn-outline mt-4 md:hidden"
+      >
+        <SlidersHorizontal aria-hidden className="size-4" />
+        {showFilters ? "Ocultar filtros" : "Mostrar filtros"}
+        {chipCount > 0 && <span className="num font-normal">({chipCount})</span>}
+      </button>
 
-        {/* Year filter */}
-        <FilterGroup label="Año" items={allYears.map(String)} active={yearFilter.map(String)}
-          onToggle={(v) => toggleArr(yearFilter, Number(v), setYearFilter)}
-          onClear={() => { setYearFilter([]); setPage(1); }} />
-
-        {/* Province filter */}
-        <FilterGroup label="Provincia" items={allProvs} active={provFilter}
-          onToggle={(v) => toggleArr(provFilter, v, setProvFilter)}
-          onClear={() => { setProvFilter([]); setPage(1); }} />
-
-        {/* Crime type filter */}
-        <FilterGroup label="Tipo de Delito" items={allCrimes} labels={crimeLabel} active={crimeFilter}
-          onToggle={(v) => toggleArr(crimeFilter, v, setCrimeFilter)}
-          onClear={() => { setCrimeFilter([]); setPage(1); }} colors={CRIME_COLORS} />
-
-        {/* Period filter */}
-        <FilterGroup label="Período" items={allPeriods} active={periodFilter}
-          onToggle={(v) => toggleArr(periodFilter, v, setPeriodFilter)}
-          onClear={() => { setPeriodFilter([]); setPage(1); }} />
-
-        {/* Unit filter */}
-        <FilterGroup
-          label="Tipo de dato"
-          items={allUnits.map((u) => u === "rate_per_10k" ? "Tasa /10k hab." : "Conteo real")}
-          active={unitFilter.map((u) => u === "rate_per_10k" ? "Tasa /10k hab." : "Conteo real")}
+      <div
+        id={filtersId}
+        className={`${showFilters ? "block" : "hidden"} mt-4 divide-y divide-line rounded-xl border border-line bg-surface md:mt-6 md:block`}
+      >
+        <FilterRow
+          label="Año"
+          items={allYears}
+          active={yearFilter}
           onToggle={(v) => {
-            const unit = v === "Tasa /10k hab." ? "rate_per_10k" : "count";
-            toggleArr(unitFilter, unit, setUnitFilter);
+            setYearFilter((a) => toggle(a, v));
+            setPage(1);
           }}
-          onClear={() => { setUnitFilter([]); setPage(1); }}
+          onClear={() => {
+            setYearFilter([]);
+            setPage(1);
+          }}
         />
+        <FilterRow
+          label="Provincia"
+          items={allProvs}
+          active={provFilter}
+          onToggle={(v) => {
+            setProvFilter((a) => toggle(a, v));
+            setPage(1);
+          }}
+          onClear={() => {
+            setProvFilter([]);
+            setPage(1);
+          }}
+        />
+        <FilterRow
+          label="Delito"
+          items={allCrimes}
+          active={crimeFilter}
+          getLabel={crimeLabel}
+          swatch={(v) => CRIME_COLORS[v]}
+          onToggle={(v) => {
+            setCrimeFilter((a) => toggle(a, v));
+            setPage(1);
+          }}
+          onClear={() => {
+            setCrimeFilter([]);
+            setPage(1);
+          }}
+        />
+        {allPeriods.length > 1 && (
+          <FilterRow
+            label="Período"
+            items={allPeriods}
+            active={periodFilter}
+            getLabel={periodLabel}
+            onToggle={(v) => {
+              setPeriodFilter((a) => toggle(a, v));
+              setPage(1);
+            }}
+            onClear={() => {
+              setPeriodFilter([]);
+              setPage(1);
+            }}
+          />
+        )}
+        {allUnits.length > 1 && (
+          <FilterRow
+            label="Unidad"
+            items={allUnits}
+            active={unitFilter}
+            getLabel={(u) => UNIT_LABELS[u]}
+            onToggle={(v) => {
+              setUnitFilter((a) => toggle(a, v));
+              setPage(1);
+            }}
+            onClear={() => {
+              setUnitFilter([]);
+              setPage(1);
+            }}
+          />
+        )}
       </div>
 
-      {/* Table */}
-      <div className="rounded-xl border border-slate-800 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-800/60 text-slate-400 text-left sticky top-0">
+      {/* Results */}
+      <div
+        ref={resultsRef}
+        className="mt-8 flex scroll-mt-4 flex-wrap items-center justify-between gap-x-6 gap-y-3"
+      >
+        <div>
+          <h2 className="sr-only">Resultados</h2>
+          <p role="status" className="text-ink-2">
+            {anyActive ? (
+              <>
+                <strong className="num font-bold text-ink">{fmt(filtered.length)}</strong> de{" "}
+                <span className="num">{fmt(records.length)}</span> filas
+              </>
+            ) : (
+              <>
+                <strong className="num font-bold text-ink">{fmt(records.length)}</strong> filas
+              </>
+            )}
+            {countOnlyTotal > 0 && (
+              <>
+                {" "}
+                · <span className="num">{fmt(countOnlyTotal)}</span> casos contados
+                {hasRateRecords ? " (sin sumar las tasas)" : ""}
+              </>
+            )}
+            {doubtfulCount > 0 && (
+              <>
+                {" "}
+                · <span className="num">{fmt(doubtfulCount)}</span> dudosas
+              </>
+            )}
+          </p>
+          {anyActive && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 hover:underline"
+            >
+              Quitar todos los filtros
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={exportCSV}
+          disabled={filtered.length === 0}
+          className="btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Download aria-hidden className="size-4" />
+          Descargar CSV
+          <span className="num font-normal">({fmt(filtered.length)} filas)</span>
+        </button>
+      </div>
+
+      <p className="mt-3 text-sm text-ink-3 md:hidden">Deslice la tabla hacia los lados para ver todas las columnas.</p>
+
+      <div
+        className="relative mt-3 overflow-x-auto rounded-xl border border-line bg-surface md:mt-4"
+        role="region"
+        aria-labelledby={captionId}
+        tabIndex={0}
+      >
+        <table className="w-full min-w-[60rem] border-collapse text-sm">
+          <caption id={captionId} className="sr-only">
+            Filas de datos, ordenadas por {SORT_LABELS[sortKey]} ({sortAsc ? "de menor a mayor" : "de mayor a menor"})
+          </caption>
+          <thead className="bg-sunk text-left">
             <tr>
-              <Th label="Año"         k="year" />
-              <Th label="Período"     k="period" />
-              <Th label="Provincia"   k="province" />
-              <Th label="Cantón ¹"    k="canton" />
-              <Th label="Distrito ¹"  k="district" />
-              <Th label="Tipo"        k="crimeType" />
-              <Th label="Valor"       k="count" />
-              <th className="px-3 py-3 font-medium whitespace-nowrap text-xs">Unidad</th>
-              <Th label="Fuente"      k="source" />
+              <SortHeader label="Año" k="year" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Período" k="period" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Provincia" k="province" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Cantón" k="canton" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Distrito" k="district" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Delito" k="crimeType" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
+              <SortHeader label="Valor" k="count" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} align="right" />
+              <th scope="col" className="whitespace-nowrap px-3 font-bold text-ink-2">
+                Unidad
+              </th>
+              <SortHeader label="Archivo de origen" k="source" sortKey={sortKey} sortAsc={sortAsc} onSort={sort} />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody>
             {visible.map((r, i) => (
-              <tr key={i} className="hover:bg-slate-800/30 transition-colors">
-                <td className="px-3 py-2 tabular-nums text-slate-300">{r.year}</td>
-                <td className="px-3 py-2 text-slate-400 text-xs whitespace-nowrap">{r.period}</td>
-                <td className="px-3 py-2 font-medium text-white">{r.province}</td>
-                <td className="px-3 py-2 text-slate-300">{r.canton ?? <span className="text-slate-600">—</span>}</td>
-                <td className="px-3 py-2 text-slate-400 text-xs">{r.district ?? <span className="text-slate-700">—</span>}</td>
-                <td className="px-3 py-2">
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium"
-                    style={{ background: (CRIME_COLORS[r.crimeType] ?? "#64748b") + "22", color: CRIME_COLORS[r.crimeType] ?? "#94a3b8" }}>
+              <tr key={start + i} className="border-t border-line hover:bg-sunk/50">
+                <td className="num px-3 py-2.5 text-ink">{r.year}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 text-ink-2">{periodLabel(r.period)}</td>
+                <td className="whitespace-nowrap px-3 py-2.5 font-bold text-ink">{r.province}</td>
+                <td className="px-3 py-2.5 text-ink-2">{r.canton ?? <Missing />}</td>
+                <td className="px-3 py-2.5 text-ink-2">{r.district ?? <Missing />}</td>
+                <td className="px-3 py-2.5">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap text-ink">
+                    <span
+                      aria-hidden
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ background: CRIME_COLORS[r.crimeType] ?? "#5d6c72" }}
+                    />
                     {crimeLabel(r.crimeType)}
                   </span>
                 </td>
-                <td className="px-3 py-2 font-semibold tabular-nums text-white text-right">
-                  {r.count.toLocaleString("es-CR")}
+                <td className="num whitespace-nowrap px-3 py-2.5 text-right font-bold text-ink">
+                  {isDoubtful(r) ? (
+                    <span className="inline-flex items-center gap-1.5 text-warn-ink" title="Dato dudoso">
+                      <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
+                      {nfValue.format(r.count)}
+                      <span className="sr-only"> (dato dudoso)</span>
+                    </span>
+                  ) : (
+                    nfValue.format(r.count)
+                  )}
                 </td>
-                <td className="px-3 py-2">
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded border ${
-                    (r.unit ?? "count") === "count"
-                      ? "border-emerald-800 text-emerald-400 bg-emerald-950/40"
-                      : "border-amber-800 text-amber-400 bg-amber-950/40"
-                  }`}>
-                    {(r.unit ?? "count") === "count" ? "conteo" : "tasa/10k"}
-                  </span>
+                <td className="whitespace-nowrap px-3 py-2.5 text-ink-2">{UNIT_SHORT[unitOf(r)]}</td>
+                <td className="max-w-[16rem] truncate px-3 py-2.5 font-mono text-xs text-ink-3" title={r.source}>
+                  {r.source}
                 </td>
-                <td className="px-3 py-2 text-slate-500 text-xs font-mono truncate max-w-[140px]">{r.source}</td>
               </tr>
             ))}
             {visible.length === 0 && (
-              <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-500">No hay registros con los filtros aplicados.</td></tr>
+              <tr>
+                <td colSpan={9} className="px-4 py-10 text-center text-ink-2">
+                  No hay filas con estos filtros.{" "}
+                  <button type="button" onClick={clearAll} className="link font-bold">
+                    Quitar todos los filtros
+                  </button>
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-slate-400">
-          <span>Página {page} de {totalPages} · mostrando {visible.length} de {filtered.length.toLocaleString("es-CR")}</span>
+        <nav aria-label="Páginas de la tabla" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink-2">
+            Página <span className="num">{current}</span> de <span className="num">{fmt(totalPages)}</span>
+            <span className="text-ink-3">
+              {" "}
+              · filas <span className="num">{fmt(start + 1)}</span> a{" "}
+              <span className="num">{fmt(start + visible.length)}</span>
+            </span>
+          </p>
           <div className="flex gap-2">
-            <button onClick={() => setPage(1)}           disabled={page === 1}          className="px-3 py-1 rounded border border-slate-700 hover:bg-slate-800 disabled:opacity-30">«</button>
-            <button onClick={() => setPage((p) => p - 1)} disabled={page === 1}          className="px-3 py-1 rounded border border-slate-700 hover:bg-slate-800 disabled:opacity-30">‹</button>
-            <button onClick={() => setPage((p) => p + 1)} disabled={page === totalPages} className="px-3 py-1 rounded border border-slate-700 hover:bg-slate-800 disabled:opacity-30">›</button>
-            <button onClick={() => setPage(totalPages)}  disabled={page === totalPages} className="px-3 py-1 rounded border border-slate-700 hover:bg-slate-800 disabled:opacity-30">»</button>
+            <PageButton label="Primera página" onClick={() => goTo(1)} disabled={current === 1}>
+              <ChevronsLeft aria-hidden className="size-5" />
+            </PageButton>
+            <PageButton label="Página anterior" onClick={() => goTo(current - 1)} disabled={current === 1}>
+              <ChevronLeft aria-hidden className="size-5" />
+            </PageButton>
+            <PageButton label="Página siguiente" onClick={() => goTo(current + 1)} disabled={current === totalPages}>
+              <ChevronRight aria-hidden className="size-5" />
+            </PageButton>
+            <PageButton label="Última página" onClick={() => goTo(totalPages)} disabled={current === totalPages}>
+              <ChevronsRight aria-hidden className="size-5" />
+            </PageButton>
           </div>
-        </div>
+        </nav>
       )}
-
-      <div className="text-xs text-slate-600 space-y-0.5">
-        <p>Datos del Observatorio de la Violencia, Ministerio de Justicia y Paz de Costa Rica.
-        Última actualización: {stats.generatedAt ? new Date(stats.generatedAt).toLocaleDateString("es-CR") : "N/A"}.</p>
-        <p><sup>1</sup> Cantón y Distrito solo disponibles en registros con unidad &ldquo;Tasa /10k hab.&rdquo; (Anexos Estadísticos Excel 2018–2022). Los registros PDF muestran datos a nivel provincial.</p>
-      </div>
-    </div>
+    </>
   );
 }
 
-function FilterGroup({ label, items, active, onToggle, onClear, colors, labels }: {
-  label: string; items: string[]; active: string[];
-  onToggle: (v: string) => void; onClear: () => void;
-  colors?: Record<string, string>;
-  labels?: (key: string) => string;
+function Missing() {
+  return (
+    <>
+      <span aria-hidden className="text-ink-3">
+        –
+      </span>
+      <span className="sr-only">Sin dato</span>
+    </>
+  );
+}
+
+function PageButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled: boolean;
+  children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-3">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">{label}</p>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="btn-outline w-11 px-0 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      {children}
+    </button>
+  );
+}
+
+function SortHeader({
+  label,
+  k,
+  sortKey,
+  sortAsc,
+  onSort,
+  align = "left",
+}: {
+  label: string;
+  k: SortKey;
+  sortKey: SortKey;
+  sortAsc: boolean;
+  onSort: (k: SortKey) => void;
+  align?: "left" | "right";
+}) {
+  const active = sortKey === k;
+  const Icon = active ? (sortAsc ? ArrowUp : ArrowDown) : ArrowUpDown;
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (sortAsc ? "ascending" : "descending") : undefined}
+      className={`px-1.5 ${align === "right" ? "text-right" : "text-left"}`}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(k)}
+        className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-1.5 font-bold ${
+          active ? "text-ink" : "text-ink-2 hover:text-ink"
+        }`}
+      >
+        {label}
+        <Icon
+          aria-hidden
+          className={`size-4 shrink-0 ${active ? "text-brand-700" : "text-ink-3"}`}
+          strokeWidth={2.25}
+        />
+      </button>
+    </th>
+  );
+}
+
+function FilterRow<T extends string | number>({
+  label,
+  items,
+  active,
+  onToggle,
+  onClear,
+  getLabel,
+  swatch,
+}: {
+  label: string;
+  items: T[];
+  active: T[];
+  onToggle: (v: T) => void;
+  onClear: () => void;
+  getLabel?: (v: T) => string;
+  swatch?: (v: T) => string | undefined;
+}) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="px-4 py-3 md:flex md:gap-6">
+      <div className="flex items-center justify-between gap-3 md:w-28 md:shrink-0 md:flex-col md:items-start md:justify-start">
+        <p id={id} className="font-bold text-ink md:pt-2.5">
+          {label}
+        </p>
         {active.length > 0 && (
-          <button onClick={onClear} className="text-xs text-slate-500 hover:text-slate-300 transition-colors">Limpiar</button>
+          <button
+            type="button"
+            onClick={onClear}
+            className="inline-flex min-h-11 items-center text-sm font-bold text-brand-700 hover:underline"
+          >
+            Quitar<span className="sr-only"> los filtros de {label.toLowerCase()}</span>
+          </button>
         )}
       </div>
-      <div className="flex flex-wrap gap-1.5">
+      <ul className="mt-1 flex flex-wrap gap-2 md:mt-0">
         {items.map((item) => {
-          const isActive = active.includes(item);
-          const color = colors?.[item];
+          const on = active.includes(item);
+          const color = swatch?.(item);
           return (
-            <button key={item} onClick={() => onToggle(item)}
-              className={`px-2 py-0.5 rounded-full text-xs border transition-all ${
-                isActive ? "text-white" : "text-slate-500 border-slate-700 hover:border-slate-500"
-              }`}
-              style={isActive && color ? { borderColor: color, background: color + "22", color } : {}}>
-              {labels ? labels(item) : item}
-            </button>
+            <li key={String(item)}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onToggle(item)}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-sm transition-colors duration-150 ${
+                  on
+                    ? "border-brand-700 bg-brand-100 font-bold text-brand-900"
+                    : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink"
+                }`}
+              >
+                {on && <Check aria-hidden className="-ml-1 size-4 shrink-0" strokeWidth={2.75} />}
+                {color && <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />}
+                <span className="num">{getLabel ? getLabel(item) : String(item)}</span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

@@ -1,26 +1,37 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const atkinson = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  variable: "--font-atkinson",
+  display: "swap",
+  // Next has no size metrics for this newer family yet, so name the fallback ourselves.
+  adjustFontFallback: false,
+  fallback: ["system-ui", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: {
-    default: "Atlas Criminalidad Costa Rica — Datos OIJ 2018-2025",
+    default: "Atlas Criminalidad CR: la seguridad de su zona, en palabras simples",
     template: "%s | Atlas Criminalidad CR",
   },
   description:
-    "Plataforma independiente de análisis geoespacial de la criminalidad en Costa Rica. Más de 23,000 registros del Observatorio de la Violencia del Ministerio de Justicia y Paz — 7 provincias, 126 cantones, 419 distritos, 2013-2025.",
+    "Busque su cantón o distrito y vea cómo se compara con el resto de Costa Rica. Datos oficiales del OIJ y del Ministerio de Seguridad, explicados en palabras simples.",
   keywords: [
-    "crimen Costa Rica", "OIJ", "delitos Costa Rica", "homicidios Costa Rica",
-    "mapa criminal", "estadísticas criminales", "Observatorio Violencia",
-    "seguridad Costa Rica", "atlas delitos",
+    "crimen Costa Rica",
+    "seguridad por distrito",
+    "OIJ",
+    "delitos Costa Rica",
+    "robos por cantón",
+    "homicidios Costa Rica",
+    "estadísticas criminales",
   ],
   openGraph: {
-    title: "Atlas Criminalidad Costa Rica",
-    description: "Análisis geoespacial de la criminalidad basado en datos oficiales del OIJ y el Ministerio de Justicia y Paz.",
+    title: "Atlas Criminalidad CR",
+    description: "¿Cómo está la seguridad donde usted vive? Datos oficiales del OIJ en palabras simples.",
     type: "website",
     locale: "es_CR",
     siteName: "Atlas Criminalidad CR",
@@ -28,13 +39,22 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#002930",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${geist.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100 antialiased">
-        <Navbar />
-        <main className="flex-1 flex flex-col">{children}</main>
-        <Footer />
+    <html lang="es-CR" className={atkinson.variable}>
+      <body className="flex min-h-dvh flex-col bg-page font-sans text-base text-ink antialiased">
+        <a href="#contenido" className="skip-link">
+          Saltar al contenido
+        </a>
+        <SiteHeader />
+        <main id="contenido" className="flex flex-1 flex-col">
+          {children}
+        </main>
+        <SiteFooter />
       </body>
     </html>
   );

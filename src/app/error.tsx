@@ -1,41 +1,43 @@
 "use client";
-import { useEffect } from "react";
-import { AlertTriangle, RefreshCw, Home } from "lucide-react";
-import Link from "next/link";
 
-export default function Error({
+import { useEffect } from "react";
+import Link from "next/link";
+import { House, RefreshCw, TriangleAlert } from "lucide-react";
+
+export default function ErrorPage({
   error,
-  reset,
+  unstable_retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  unstable_retry: () => void;
 }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <div className="flex-1 flex items-center justify-center px-6 py-24">
-      <div className="text-center max-w-md">
-        <div className="w-16 h-16 rounded-2xl bg-red-950/40 border border-red-900/50 flex items-center justify-center mx-auto mb-6">
-          <AlertTriangle size={28} className="text-red-500" />
+    <div className="wrap flex flex-1 items-center justify-center py-16 md:py-24">
+      <div className="max-w-md text-center">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-warn-bg">
+          <TriangleAlert aria-hidden className="size-8 text-warn-ink" strokeWidth={1.75} />
         </div>
-        <p className="text-xs text-red-500 uppercase tracking-widest font-semibold mb-2">Error 500</p>
-        <h1 className="text-3xl font-black text-white mb-3">Algo salió mal</h1>
-        <p className="text-slate-400 text-sm leading-relaxed mb-8">
-          Ocurrió un error inesperado al cargar esta página. Los datos del atlas
-          están intactos — intenta recargar.
+        <h1 className="mt-6 text-3xl font-bold text-ink md:text-4xl">Algo salió mal</h1>
+        <p className="mt-3 text-ink-2">
+          No pudimos cargar esta página. Casi siempre basta con intentarlo de nuevo. Si el problema sigue, vuelva al
+          inicio.
         </p>
         {error.digest && (
-          <p className="text-xs text-slate-600 font-mono mb-6">ID: {error.digest}</p>
+          <p className="mt-2 text-sm text-ink-3">
+            Código del error: <span className="font-mono">{error.digest}</span>
+          </p>
         )}
-        <div className="flex flex-wrap gap-3 justify-center">
-          <button onClick={reset} className="btn-primary">
-            <RefreshCw size={14} />
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={() => unstable_retry()} className="btn-primary">
+            <RefreshCw aria-hidden className="size-4" />
             Intentar de nuevo
           </button>
           <Link href="/" className="btn-outline">
-            <Home size={14} />
+            <House aria-hidden className="size-4" />
             Ir al inicio
           </Link>
         </div>

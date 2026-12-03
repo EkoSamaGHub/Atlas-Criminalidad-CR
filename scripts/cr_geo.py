@@ -257,8 +257,10 @@ CRIME_RULES: list[tuple[str, str]] = [
     ("narcotraf", "narcotrafico"),
     ("droga", "narcotrafico"),
     ("tacha de veh", "hurto"),
+    ("tacha", "hurto"),  # the 2025 annex heads this column just "Tacha"
     ("hurto", "hurto"),
     ("asalto", "robo"),
+    ("aalto", "robo"),  # misspelt "asalto" in the 2025 annex ("aalto edificación")
     ("robo de veh", "robo"),
     ("robo", "robo"),
     ("lesiones", "agresion"),

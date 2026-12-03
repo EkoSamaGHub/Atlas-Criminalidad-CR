@@ -45,6 +45,7 @@ from cr_geo import (
     normalise,
     parse_number,
 )
+from annex_repair import build_annex
 
 # Ensure unbuffered output on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -334,6 +335,53 @@ def extract_records_from_table(
 
 # ── Format-Specific Scanners ──────────────────────────────────────────────────
 
+# Official spreadsheets whose column titles sit over the wrong columns. Each
+# column was matched to its crime by comparing it with the same districts in
+# other years (level and order). Keys are the printed titles, values the titles
+# of what the column really holds.
+HEADER_FIXES: dict[str, dict[str, str]] = {
+    # MSP 2021: the "Armas" column holds drug cases (median 78 per 10 000, like
+    # every other year's drugs; order agreement 0.70 to 0.83 with 2018 and 2022),
+    # and the "Violencia Domestica" column holds weapons (median 3.9, like the
+    # usual 4 to 5). The other two are domestic violence and violence against
+    # women, but those two follow each other too closely to be sure which is
+    # which, so they stay marked doubtful (SOURCE_FLAGS below).
+    "anexo_msp_2021_0.json": {
+        "violencia domestica": "Armas y Explosivos",
+        "armas y explosivos": "Psicotrópicos",
+        "penalizacion violencia": "Violencia Doméstica",
+        "psicotropicos": "Penalización Violencia",
+    },
+}
+
+SOURCE_FLAGS: list[dict[str, Any]] = [
+    {
+        "year": 2021,
+        "period": "Anual",
+        "crimeType": crime,
+        "source": "anexo_msp_2021_0.json",
+        "reason": (
+            "En la hoja oficial del MSP de 2021 los títulos de las columnas están en otro orden. "
+            "Reordenamos drogas y armas con seguridad, pero violencia doméstica y violencia contra "
+            "las mujeres se parecen tanto que no podemos asegurar cuál es cuál."
+        ),
+    }
+    for crime in ("violencia_domestica", "penalizacion_violencia")
+]
+
+
+def _fix_headers(name: str, rows: list[Any]) -> list[Any]:
+    fixes = HEADER_FIXES.get(name)
+    if not fixes:
+        return rows
+    out = []
+    for row in rows:
+        if isinstance(row, list) and sum(1 for c in row if isinstance(c, str) and normalise(c) in fixes) >= 3:
+            row = [fixes.get(normalise(c), c) if isinstance(c, str) else c for c in row]
+        out.append(row)
+    return out
+
+
 def scan_excel_json(path: Path, meta: dict[str, Any]) -> list[dict[str, Any]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
@@ -346,7 +394,7 @@ def scan_excel_json(path: Path, meta: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         period = detect_period(f"{path.name} {sheet_name} {title}")
         recs, _ = extract_records_from_table(
-            rows,
+            _fix_headers(path.name, rows),
             source=path.name,
             year=year,
             period=period,
@@ -799,9 +847,14 @@ def main() -> None:
         if f.name not in EXCLUDED_FILENAMES
     )
     print(f"\n[2/3] Scanning {len(pdf_files)} cached PDF file(s)...")
+    # The official annex tables are read column by column and every row is
+    # checked against the population behind its rates (see annex_repair.py).
+    annex = build_annex(PDF_DIR, [n for n in PRIORITY_ANNEX_PDFS if n not in EXCLUDED_FILENAMES])
+    source_flags = SOURCE_FLAGS + [flag for res in annex.values() for flag in res.flags]
     for f in pdf_files:
         meta = manifest_by_name.get(f.name) or manifest_by_name.get(f.stem + "_pdf.json") or {}
-        recs = scan_pdf_file(f, meta)
+        res = annex.get(f.name)
+        recs = res.records if res else scan_pdf_file(f, meta)
         out_raw = RAW_DIR / f"{f.stem}_pdf.json"
         out_raw.write_text(json.dumps(recs, ensure_ascii=False, indent=2), encoding="utf-8")
         all_records.extend(recs)
@@ -811,10 +864,15 @@ def main() -> None:
         years = sorted({r["year"] for r in recs})
         units = sorted({r["unit"] for r in recs})
         print(f"  OK {f.name}: {len(recs)} records | years={years} | units={units} | provs={len(provs)}/7")
-        audit_files.append({
+        entry = {
             "file": f.name, "type": "pdf", "records": len(recs),
             "years": years, "units": units, "provinces": len(provs),
-        })
+        }
+        if res:
+            entry.update(checks=res.checks, notes=res.notes)
+            for note in res.notes:
+                print(f"     - {note}")
+        audit_files.append(entry)
 
     # 3. Scan local files dropped into public/data/sources/ (.pdf, .xlsx, .xls, .docx)
     local_files = sorted(
@@ -857,6 +915,10 @@ def main() -> None:
         "totalRecords": len(final_records),
         "provinces": by_province,
         "yearTrend": by_year,
+        # Tables (year, crime) the import checked and found broken in the official file.
+        "sourceFlags": source_flags,
+        # Official tables whose every row was checked against district populations.
+        "checkedSources": sorted(Path(n).stem for n, res in annex.items() if res.records),
         "records": final_records,
     }
     CRIMES_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -866,6 +928,7 @@ def main() -> None:
         "rawExtracted": len(all_records),
         "afterDeduplication": len(deduped),
         "finalRecords": len(final_records),
+        "sourceFlags": source_flags,
         "files": audit_files,
     }
     AUDIT_PATH.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")

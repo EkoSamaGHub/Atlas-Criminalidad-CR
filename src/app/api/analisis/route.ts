@@ -1,112 +1,62 @@
 import { NextRequest } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-import { getStats, getYearTrend, getProvinces, getCantonRankings, getCrimeTotals } from "@/lib/data";
+import { buildRequest, cleanQuestion, hasData, MAX_QUESTION } from "@/lib/ai-context";
 
 export const runtime = "nodejs";
 
+function errorResponse(status: number, error: string) {
+  return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json" } });
+}
+
+// The AI reads only the site's checked numbers, with every doubtful value
+// marked, and rules that forbid other figures (src/lib/ai-context.ts).
 export async function POST(req: NextRequest) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    return new Response(
-      JSON.stringify({ error: "ANTHROPIC_API_KEY no configurado en .env.local" }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    // The technical reason goes to the server log, not to the visitor.
+    console.error("[api/analisis] Falta ANTHROPIC_API_KEY en el entorno.");
+    return errorResponse(503, "La IA no está disponible en este momento.");
   }
+  if (!hasData()) return errorResponse(503, "Los datos todavía no están cargados, así que la IA no puede responder.");
 
-  const body = await req.json().catch(() => ({})) as { question?: string };
-  const { question } = body;
-
-  const stats = getStats();
-  const trend = getYearTrend();
-  const { provinces } = getProvinces();
-  const cantons = getCantonRankings().slice(0, 15);
-  const crimeTotals = getCrimeTotals();
-
-  const countTrend = trend.filter((p) => p.unit === "count");
-
-  const dataSummary = `
-CRIMINALIDAD COSTA RICA — DATOS OIJ / MINISTERIO DE JUSTICIA (2018–2025)
-
-RESUMEN GENERAL:
-- Registros: ${stats.totalRecords.toLocaleString("es-CR")}
-- Período cubierto: ${stats.yearRange[0]}–${stats.yearRange[1]}
-- Cantones con datos: ${stats.cantonCount}
-- Fuentes: ${stats.sourceFiles} publicaciones oficiales
-- Nota: datos 2018-2022 = tasas /10,000 hab. (Anexos Excel OIJ); datos 2023-2025 = conteos absolutos (Atlas PDF)
-
-TOTALES POR TIPO DE DELITO (conteos reales 2023-2025):
-${Object.entries(crimeTotals)
-  .sort((a, b) => b[1] - a[1])
-  .map(([k, v]) => `  ${k}: ${v.toLocaleString("es-CR")}`)
-  .join("\n")}
-
-TENDENCIA ANUAL (conteos reales, 2023-2025):
-${countTrend
-  .map(
-    (p) =>
-      `  ${p.year}: homicidio=${p.homicidio.toLocaleString("es-CR")}, robo=${p.robo.toLocaleString("es-CR")}, hurto=${p.hurto.toLocaleString("es-CR")}, narcotrafico=${p.narcotrafico.toLocaleString("es-CR")}, violacion=${p.violacion.toLocaleString("es-CR")}, total=${p.total.toLocaleString("es-CR")}`
-  )
-  .join("\n")}
-
-DATOS PROVINCIALES (año más reciente disponible):
-${provinces
-  .map(
-    (p) =>
-      `  ${p.name} (pob. ${p.population.toLocaleString("es-CR")}): ` +
-      `homicidio=${p.crimes.homicidio}, robo=${p.crimes.robo}, hurto=${p.crimes.hurto}, ` +
-      `narcotrafico=${p.crimes.narcotrafico}, violacion=${p.crimes.violacion}, ` +
-      `tasa/100k=${p.rate}, var.interanual=${p.trend > 0 ? "+" : ""}${p.trend}%`
-  )
-  .join("\n")}
-
-TOP 15 CANTONES POR TOTAL DE DELITOS:
-${cantons
-  .map(
-    (c, i) =>
-      `  ${i + 1}. ${c.canton} (${c.province}): ${c.total.toLocaleString("es-CR")} delitos`
-  )
-  .join("\n")}
-`.trim();
-
-  const systemPrompt = `Eres un analista experto en seguridad ciudadana y criminología en Costa Rica. \
-Analizas datos oficiales del OIJ (Organismo de Investigación Judicial) y el Observatorio de Violencia del Ministerio de Justicia y Paz.
-
-Tu análisis debe ser:
-- Completamente en español
-- Estrictamente basado en los datos proporcionados, sin inventar cifras
-- Claro, objetivo y accesible para ciudadanos y periodistas
-- Sin sensacionalismo; usar lenguaje sobrio y riguroso
-- Mencionar brevemente las limitaciones de los datos cuando sea relevante (cambio de metodología 2022/2023)
-- Formatear la respuesta con secciones claras usando **negritas** para los encabezados`;
-
-  const userMessage = question
-    ? `Con base en los siguientes datos criminales de Costa Rica, responde esta pregunta de forma clara y concisa:\n\n"${question}"\n\n${dataSummary}`
-    : `Con base en los datos criminales de Costa Rica (2018-2025), genera un análisis completo que incluya:\n\n1. **Panorama general** de la seguridad ciudadana\n2. **Tendencias más importantes** (aumento o disminución de delitos)\n3. **Geografía del crimen** (provincias y cantones más afectados)\n4. **Tipos de delito** más frecuentes y sus patrones\n5. **Datos destacables** — hallazgos sorprendentes o poco conocidos\n6. **Conclusiones clave** para entender la situación actual\n\n${dataSummary}`;
-
+  const body = (await req.json().catch(() => ({}))) as { question?: unknown };
+  const question = cleanQuestion(body.question);
+  if (question.length > MAX_QUESTION) {
+    return errorResponse(400, `La pregunta es muy larga. Escríbala con menos de ${MAX_QUESTION} letras.`);
+  }
   const client = new Anthropic({ apiKey });
-
-  const stream = client.messages.stream({
-    model: process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5",
-    max_tokens: 1800,
-    system: systemPrompt,
-    messages: [{ role: "user", content: userMessage }],
-  });
+  // Model, limits and the checked data: see buildRequest().
+  const stream = client.messages.stream(buildRequest(question));
 
   const encoder = new TextEncoder();
   const readable = new ReadableStream({
     async start(controller) {
+      const say = (text: string) => controller.enqueue(encoder.encode(text));
       try {
-        for await (const chunk of stream) {
-          if (
-            chunk.type === "content_block_delta" &&
-            chunk.delta.type === "text_delta"
-          ) {
-            controller.enqueue(encoder.encode(chunk.delta.text));
-          }
+        for await (const event of stream) {
+          // Only the answer's text: thinking blocks, if the model uses them, are not shown.
+          if (event.type === "content_block_delta" && event.delta.type === "text_delta") say(event.delta.text);
+        }
+        // An answer cut short could lose its warnings, so say it was cut.
+        const { stop_reason } = await stream.finalMessage();
+        if (stop_reason === "max_tokens") say("\n\n(La respuesta quedó incompleta porque era muy larga. Pruebe con una pregunta más corta.)");
+        else if (stop_reason === "refusal") say("\n\n(La IA no respondió esta pregunta.)");
+      } catch (err) {
+        if (!stream.aborted) {
+          console.error("[api/analisis]", err);
+          say("\n\n(La IA dejó de responder por un error. Intente de nuevo en un momento.)");
         }
       } finally {
-        controller.close();
+        try {
+          controller.close();
+        } catch {
+          // The reader already went away.
+        }
       }
+    },
+    cancel() {
+      // The person left the page: stop generating (and paying for) the answer.
+      stream.abort();
     },
   });
 

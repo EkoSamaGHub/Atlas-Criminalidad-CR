@@ -2,39 +2,6 @@
   {
     "year": 2025,
     "period": "I Semestre",
-    "province": "Alajuela",
-    "canton": "Alajuela",
-    "district": "Alajuela",
-    "crimeType": "robo",
-    "count": 30.52,
-    "unit": "rate_per_10k",
-    "source": "ATLAS I-2025_y_anexo"
-  },
-  {
-    "year": 2025,
-    "period": "I Semestre",
-    "province": "Alajuela",
-    "canton": "Alajuela",
-    "district": "Alajuela",
-    "crimeType": "hurto",
-    "count": 34.44,
-    "unit": "rate_per_10k",
-    "source": "ATLAS I-2025_y_anexo"
-  },
-  {
-    "year": 2025,
-    "period": "I Semestre",
-    "province": "Alajuela",
-    "canton": "Alajuela",
-    "district": "Alajuela",
-    "crimeType": "violacion",
-    "count": 1.24,
-    "unit": "rate_per_10k",
-    "source": "ATLAS I-2025_y_anexo"
-  },
-  {
-    "year": 2025,
-    "period": "I Semestre",
     "province": "Guanacaste",
     "canton": "La Cruz",
     "district": "Santa Cecilia",
@@ -72,7 +39,7 @@
     "canton": "Alajuela",
     "district": "Guácima",
     "crimeType": "hurto",
-    "count": 4.74,
+    "count": 6.2,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -105,7 +72,7 @@
     "canton": "Naranjo",
     "district": "San Juan",
     "crimeType": "hurto",
-    "count": 2.66,
+    "count": 5.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -138,7 +105,7 @@
     "canton": "San Carlos",
     "district": "Monterrey",
     "crimeType": "hurto",
-    "count": 4.53,
+    "count": 6.79,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -171,7 +138,7 @@
     "canton": "San Carlos",
     "district": "Palmera",
     "crimeType": "hurto",
-    "count": 2.45,
+    "count": 9.8,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -204,7 +171,7 @@
     "canton": "San Carlos",
     "district": "Tigra",
     "crimeType": "hurto",
-    "count": 4.9,
+    "count": 6.13,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -248,7 +215,7 @@
     "canton": "Atenas",
     "district": "Atenas",
     "crimeType": "hurto",
-    "count": 9.93,
+    "count": 17.38,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -281,7 +248,7 @@
     "canton": "Atenas",
     "district": "Concepción",
     "crimeType": "hurto",
-    "count": 2.3,
+    "count": 4.6,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -303,7 +270,7 @@
     "canton": "Grecia",
     "district": "Grecia",
     "crimeType": "hurto",
-    "count": 13.61,
+    "count": 17.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -369,7 +336,7 @@
     "canton": "Los Chiles",
     "district": "Los Chiles",
     "crimeType": "hurto",
-    "count": 16.13,
+    "count": 16.57,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -457,7 +424,7 @@
     "canton": "Orotina",
     "district": "Coyolar",
     "crimeType": "hurto",
-    "count": 5.02,
+    "count": 6.27,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -585,6 +552,17 @@
   {
     "year": 2025,
     "period": "I Semestre",
+    "province": "Cartago",
+    "canton": "Turrialba",
+    "district": "Santa Cruz",
+    "crimeType": "hurto",
+    "count": 2.61,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
     "province": "Guanacaste",
     "canton": "Abangares",
     "district": "Colorado",
@@ -631,6 +609,17 @@
     "period": "I Semestre",
     "province": "Cartago",
     "canton": "Cartago",
+    "district": "Llano Grande",
+    "crimeType": "hurto",
+    "count": 1.91,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Cartago",
+    "canton": "Cartago",
     "district": "Occidental",
     "crimeType": "robo",
     "count": 43.86,
@@ -655,7 +644,7 @@
     "canton": "Cartago",
     "district": "Occidental",
     "crimeType": "hurto",
-    "count": 39.08,
+    "count": 53.38,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -721,7 +710,7 @@
     "canton": "Cartago",
     "district": "San Nicolas",
     "crimeType": "hurto",
-    "count": 3.95,
+    "count": 5.27,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -820,7 +809,7 @@
     "canton": "Paraíso",
     "district": "Santiago",
     "crimeType": "hurto",
-    "count": 3.04,
+    "count": 4.56,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -908,7 +897,7 @@
     "canton": "Carrillo",
     "district": "Belén",
     "crimeType": "hurto",
-    "count": 5.69,
+    "count": 8.94,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -941,7 +930,7 @@
     "canton": "Barva",
     "district": "San Roque",
     "crimeType": "hurto",
-    "count": 1.77,
+    "count": 3.54,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1062,7 +1051,7 @@
     "canton": "Santa Cruz",
     "district": "Cabo Velas",
     "crimeType": "hurto",
-    "count": 35.29,
+    "count": 44.11,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1128,7 +1117,7 @@
     "canton": "Santa Cruz",
     "district": "Cuajiniquil",
     "crimeType": "hurto",
-    "count": 10.65,
+    "count": 24.85,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1150,7 +1139,7 @@
     "canton": "Goicoechea",
     "district": "Rancho Redondo",
     "crimeType": "hurto",
-    "count": 9.14,
+    "count": 12.19,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1183,7 +1172,7 @@
     "canton": "Santa Cruz",
     "district": "Tamarindo",
     "crimeType": "hurto",
-    "count": 44.04,
+    "count": 64.27,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1238,7 +1227,7 @@
     "canton": "Flores",
     "district": "Llorente",
     "crimeType": "hurto",
-    "count": 0.83,
+    "count": 1.66,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1260,7 +1249,7 @@
     "canton": "Flores",
     "district": "San Joaquín",
     "crimeType": "hurto",
-    "count": 9.54,
+    "count": 14.31,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1293,7 +1282,7 @@
     "canton": "Heredia",
     "district": "Heredia",
     "crimeType": "hurto",
-    "count": 108.37,
+    "count": 132.27,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1392,7 +1381,7 @@
     "canton": "Heredia",
     "district": "Ulloa",
     "crimeType": "hurto",
-    "count": 7.69,
+    "count": 11.81,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1414,7 +1403,7 @@
     "canton": "San Isidro",
     "district": "San Isidro",
     "crimeType": "hurto",
-    "count": 15.56,
+    "count": 23.34,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1436,7 +1425,7 @@
     "canton": "San Isidro",
     "district": "San Jose",
     "crimeType": "hurto",
-    "count": 3.3,
+    "count": 8.8,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1469,7 +1458,7 @@
     "canton": "San Rafael",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 10.14,
+    "count": 16.59,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1480,6 +1469,17 @@
     "canton": "Puriscal",
     "district": "San Antonio",
     "crimeType": "robo",
+    "count": 4.15,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Puriscal",
+    "district": "San Antonio",
+    "crimeType": "hurto",
     "count": 4.15,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
@@ -1502,7 +1502,7 @@
     "canton": "Santa Ana",
     "district": "Uruca",
     "crimeType": "hurto",
-    "count": 4.28,
+    "count": 6.42,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1557,7 +1557,7 @@
     "canton": "Santo Domingo",
     "district": "Santo Domingo",
     "crimeType": "hurto",
-    "count": 17.97,
+    "count": 21.96,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1590,7 +1590,7 @@
     "canton": "Alvarado",
     "district": "Cervantes",
     "crimeType": "hurto",
-    "count": 5.71,
+    "count": 7.14,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1623,7 +1623,7 @@
     "canton": "Guácimo",
     "district": "Pocora",
     "crimeType": "hurto",
-    "count": 8.03,
+    "count": 9.18,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1645,7 +1645,7 @@
     "canton": "Oreamuno",
     "district": "Santa Rosa",
     "crimeType": "hurto",
-    "count": 3.26,
+    "count": 13.05,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1678,7 +1678,7 @@
     "canton": "Limón",
     "district": "Limón",
     "crimeType": "hurto",
-    "count": 13.45,
+    "count": 15.78,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1766,7 +1766,7 @@
     "canton": "Limón",
     "district": "Rio Blanco",
     "crimeType": "hurto",
-    "count": 6.66,
+    "count": 11.42,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1832,7 +1832,7 @@
     "canton": "Matina",
     "district": "Batan",
     "crimeType": "hurto",
-    "count": 8.45,
+    "count": 8.92,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -1920,7 +1920,7 @@
     "canton": "Pococí",
     "district": "Guápiles",
     "crimeType": "hurto",
-    "count": 14.44,
+    "count": 16.64,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2052,7 +2052,7 @@
     "canton": "Siquirres",
     "district": "Siquirres",
     "crimeType": "hurto",
-    "count": 14.43,
+    "count": 15.3,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2228,7 +2228,7 @@
     "canton": "Puntarenas",
     "district": "Lepanto",
     "crimeType": "hurto",
-    "count": 4.75,
+    "count": 5.7,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2323,6 +2323,17 @@
   {
     "year": 2025,
     "period": "I Semestre",
+    "province": "Puntarenas",
+    "canton": "Osa",
+    "district": "Sierpe",
+    "crimeType": "hurto",
+    "count": 2.72,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
     "province": "San José",
     "canton": "Pérez Zeledón",
     "district": "Paramo",
@@ -2371,7 +2382,7 @@
     "canton": "Puntarenas",
     "district": "El Roble",
     "crimeType": "hurto",
-    "count": 10.98,
+    "count": 13.72,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2404,7 +2415,7 @@
     "canton": "Alajuelita",
     "district": "Alajuelita",
     "crimeType": "hurto",
-    "count": 7.45,
+    "count": 11.18,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2437,7 +2448,7 @@
     "canton": "Aserrí",
     "district": "Aserrí",
     "crimeType": "hurto",
-    "count": 5.55,
+    "count": 6.53,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2481,7 +2492,7 @@
     "canton": "Curridabat",
     "district": "Curridabat",
     "crimeType": "hurto",
-    "count": 12.29,
+    "count": 23.35,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2503,7 +2514,7 @@
     "canton": "Curridabat",
     "district": "Granadilla",
     "crimeType": "hurto",
-    "count": 4.08,
+    "count": 5.61,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2525,7 +2536,7 @@
     "canton": "Curridabat",
     "district": "Sanchez",
     "crimeType": "hurto",
-    "count": 7.22,
+    "count": 33.22,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2558,7 +2569,7 @@
     "canton": "Atenas",
     "district": "Jesus",
     "crimeType": "hurto",
-    "count": 2.23,
+    "count": 4.46,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2591,7 +2602,7 @@
     "canton": "Desamparados",
     "district": "Desamparado S",
     "crimeType": "hurto",
-    "count": 13.04,
+    "count": 17.57,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2635,7 +2646,7 @@
     "canton": "Desamparados",
     "district": "San Antonio",
     "crimeType": "hurto",
-    "count": 3.49,
+    "count": 4.36,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2679,7 +2690,7 @@
     "canton": "Hojancha",
     "district": "Puerto Carrillo",
     "crimeType": "hurto",
-    "count": 26.1,
+    "count": 36.54,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2701,7 +2712,7 @@
     "canton": "Goicoechea",
     "district": "Guadalupe",
     "crimeType": "hurto",
-    "count": 18.48,
+    "count": 31.1,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2734,7 +2745,7 @@
     "canton": "Montes de Oca",
     "district": "Mercedes",
     "crimeType": "hurto",
-    "count": 8.15,
+    "count": 16.3,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2767,7 +2778,7 @@
     "canton": "Montes de Oca",
     "district": "San Pedro",
     "crimeType": "hurto",
-    "count": 36.35,
+    "count": 53.13,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2866,7 +2877,7 @@
     "canton": "San José",
     "district": "Carmen",
     "crimeType": "hurto",
-    "count": 1151.18,
+    "count": 1331.49,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2921,7 +2932,7 @@
     "canton": "San José",
     "district": "Mata Redonda",
     "crimeType": "hurto",
-    "count": 74.79,
+    "count": 115.14,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2954,7 +2965,7 @@
     "canton": "San José",
     "district": "Merced",
     "crimeType": "hurto",
-    "count": 205.19,
+    "count": 223.14,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -2987,7 +2998,7 @@
     "canton": "San José",
     "district": "Pavas",
     "crimeType": "hurto",
-    "count": 7.9,
+    "count": 15.36,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3031,7 +3042,7 @@
     "canton": "San José",
     "district": "San Francisco de Dos Ríos",
     "crimeType": "hurto",
-    "count": 9.23,
+    "count": 13.43,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3064,7 +3075,7 @@
     "canton": "San José",
     "district": "San Sebastián",
     "crimeType": "hurto",
-    "count": 7.36,
+    "count": 15.83,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3119,7 +3130,7 @@
     "canton": "Tibás",
     "district": "Cinco Esquinas",
     "crimeType": "hurto",
-    "count": 5.67,
+    "count": 7.94,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3152,7 +3163,7 @@
     "canton": "Tibás",
     "district": "Colima",
     "crimeType": "hurto",
-    "count": 6.52,
+    "count": 10.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3185,7 +3196,7 @@
     "canton": "Tibás",
     "district": "San Juan",
     "crimeType": "hurto",
-    "count": 11.27,
+    "count": 17.87,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3328,7 +3339,7 @@
     "canton": "Turrialba",
     "district": "Pavones",
     "crimeType": "hurto",
-    "count": 12.99,
+    "count": 15.15,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3383,7 +3394,7 @@
     "canton": "Nandayure",
     "district": "Bejuco",
     "crimeType": "hurto",
-    "count": 3.02,
+    "count": 6.04,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3460,7 +3471,7 @@
     "canton": "Pococí",
     "district": "Colorado",
     "crimeType": "hurto",
-    "count": 5.82,
+    "count": 7.76,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3548,7 +3559,7 @@
     "canton": "Dota",
     "district": "Santa Maria",
     "crimeType": "hurto",
-    "count": 3.76,
+    "count": 5.64,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3581,7 +3592,7 @@
     "canton": "León Cortés Castro",
     "district": "San Pablo",
     "crimeType": "hurto",
-    "count": 19.05,
+    "count": 21.17,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3636,7 +3647,7 @@
     "canton": "Puriscal",
     "district": "Chirés",
     "crimeType": "hurto",
-    "count": 5.42,
+    "count": 8.13,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3767,6 +3778,17 @@
     "province": "San José",
     "canton": "Desamparados",
     "district": "Rosario",
+    "crimeType": "hurto",
+    "count": 5.19,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Desamparados",
+    "district": "Rosario",
     "crimeType": "violacion",
     "count": 2.6,
     "unit": "rate_per_10k",
@@ -3779,6 +3801,17 @@
     "canton": "Dota",
     "district": "Jardín",
     "crimeType": "robo",
+    "count": 14.08,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Dota",
+    "district": "Jardín",
+    "crimeType": "hurto",
     "count": 14.08,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
@@ -3801,7 +3834,7 @@
     "canton": "Aserrí",
     "district": "Salitrillos",
     "crimeType": "hurto",
-    "count": 1.23,
+    "count": 2.46,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3823,7 +3856,7 @@
     "canton": "Desamparados",
     "district": "Los Guido",
     "crimeType": "hurto",
-    "count": 2.82,
+    "count": 3.76,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3846,6 +3879,17 @@
     "district": "San Josecito",
     "crimeType": "robo",
     "count": 4.48,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Alajuelita",
+    "district": "San Josecito",
+    "crimeType": "hurto",
+    "count": 2.24,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3878,7 +3922,7 @@
     "canton": "Alajuelita",
     "district": "Concepción",
     "crimeType": "hurto",
-    "count": 3.33,
+    "count": 4.99,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -3944,7 +3988,7 @@
     "canton": "Escazú",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 12.5,
+    "count": 16.22,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4010,7 +4054,7 @@
     "canton": "Tilarán",
     "district": "Tilarán",
     "crimeType": "hurto",
-    "count": 10.47,
+    "count": 11.52,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4032,7 +4076,7 @@
     "canton": "San Carlos",
     "district": "Florencia",
     "crimeType": "hurto",
-    "count": 9.5,
+    "count": 13.19,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4065,7 +4109,7 @@
     "canton": "Turrialba",
     "district": "Turrialba",
     "crimeType": "hurto",
-    "count": 12.65,
+    "count": 13.39,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4098,7 +4142,7 @@
     "canton": "Vázquez de Coronado",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 2.27,
+    "count": 3.4,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4120,7 +4164,7 @@
     "canton": "Grecia",
     "district": "Rio Cuarto",
     "crimeType": "hurto",
-    "count": 2.28,
+    "count": 2.85,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4142,7 +4186,7 @@
     "canton": "Puntarenas",
     "district": "Paquera",
     "crimeType": "hurto",
-    "count": 26.77,
+    "count": 31.43,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4197,7 +4241,7 @@
     "canton": "Desamparados",
     "district": "San Juan de Dios",
     "crimeType": "hurto",
-    "count": 4.79,
+    "count": 6.79,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4252,7 +4296,7 @@
     "canton": "San Rafael",
     "district": "Concepción",
     "crimeType": "hurto",
-    "count": 1.23,
+    "count": 3.7,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4285,7 +4329,7 @@
     "canton": "El Guarco",
     "district": "Tobosi",
     "crimeType": "hurto",
-    "count": 2.5,
+    "count": 6.24,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4329,7 +4373,7 @@
     "canton": "La Unión",
     "district": "Rio Azul",
     "crimeType": "hurto",
-    "count": 2.63,
+    "count": 5.26,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4362,7 +4406,7 @@
     "canton": "Curridabat",
     "district": "Tirrases",
     "crimeType": "hurto",
-    "count": 2.65,
+    "count": 4.42,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4384,7 +4428,7 @@
     "canton": "Pérez Zeledón",
     "district": "Platanares",
     "crimeType": "hurto",
-    "count": 1.34,
+    "count": 2.68,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4406,7 +4450,7 @@
     "canton": "San Rafael",
     "district": "San Josecito",
     "crimeType": "hurto",
-    "count": 3.41,
+    "count": 4.77,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4450,7 +4494,7 @@
     "canton": "Escazú",
     "district": "San Antonio",
     "crimeType": "hurto",
-    "count": 2.77,
+    "count": 3.12,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4516,7 +4560,7 @@
     "canton": "Siquirres",
     "district": "Alegría",
     "crimeType": "hurto",
-    "count": 1.41,
+    "count": 2.82,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4560,7 +4604,7 @@
     "canton": "Puntarenas",
     "district": "Chomes",
     "crimeType": "hurto",
-    "count": 8.83,
+    "count": 10.3,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4582,7 +4626,7 @@
     "canton": "Golfito",
     "district": "Puerto Jiménez",
     "crimeType": "hurto",
-    "count": 17.09,
+    "count": 19.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4626,7 +4670,7 @@
     "canton": "Goicoechea",
     "district": "Purral",
     "crimeType": "hurto",
-    "count": 4.33,
+    "count": 10.28,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4703,7 +4747,7 @@
     "canton": "Cartago",
     "district": "Dulce Nombre",
     "crimeType": "hurto",
-    "count": 7.42,
+    "count": 10.72,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4726,6 +4770,17 @@
     "district": "Pacayas",
     "crimeType": "robo",
     "count": 8.3,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Cartago",
+    "canton": "Alvarado",
+    "district": "Pacayas",
+    "crimeType": "hurto",
+    "count": 1.66,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4769,7 +4824,7 @@
     "canton": "San Ramón",
     "district": "Santiago",
     "crimeType": "hurto",
-    "count": 10.26,
+    "count": 22.23,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4956,7 +5011,7 @@
     "canton": "Tibás",
     "district": "León Xiii",
     "crimeType": "hurto",
-    "count": 2.83,
+    "count": 4.72,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -4989,7 +5044,7 @@
     "canton": "Mora",
     "district": "Tabarcia",
     "crimeType": "hurto",
-    "count": 5.69,
+    "count": 7.59,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5022,7 +5077,7 @@
     "canton": "Santa Ana",
     "district": "Piedades",
     "crimeType": "hurto",
-    "count": 2.86,
+    "count": 3.81,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5044,7 +5099,7 @@
     "canton": "Barva",
     "district": "San Pablo",
     "crimeType": "hurto",
-    "count": 2.89,
+    "count": 3.85,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5077,7 +5132,7 @@
     "canton": "Paraíso",
     "district": "Orosi",
     "crimeType": "hurto",
-    "count": 4.84,
+    "count": 6.78,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5099,7 +5154,7 @@
     "canton": "San Pablo",
     "district": "Rincón de Sabanilla",
     "crimeType": "hurto",
-    "count": 3.91,
+    "count": 6.85,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5143,7 +5198,7 @@
     "canton": "San Carlos",
     "district": "Fortuna",
     "crimeType": "hurto",
-    "count": 31.77,
+    "count": 51.62,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5187,7 +5242,7 @@
     "canton": "Santa Cruz",
     "district": "Veintisiete de Abril",
     "crimeType": "hurto",
-    "count": 9.29,
+    "count": 22.71,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5253,7 +5308,7 @@
     "canton": "La Unión",
     "district": "Dulce Nombre",
     "crimeType": "hurto",
-    "count": 1.05,
+    "count": 2.1,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5275,7 +5330,7 @@
     "canton": "Montes de Oca",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 1.42,
+    "count": 3.55,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5297,7 +5352,7 @@
     "canton": "Escazú",
     "district": "Escazú",
     "crimeType": "hurto",
-    "count": 9.44,
+    "count": 11.62,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5407,7 +5462,7 @@
     "canton": "Buenos Aires",
     "district": "Buenos Aires",
     "crimeType": "hurto",
-    "count": 6.47,
+    "count": 6.79,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5484,7 +5539,7 @@
     "canton": "Paraíso",
     "district": "Paraíso",
     "crimeType": "hurto",
-    "count": 5.55,
+    "count": 8.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5517,7 +5572,7 @@
     "canton": "Goicoechea",
     "district": "Mata de Plátano",
     "crimeType": "hurto",
-    "count": 1.86,
+    "count": 3.25,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5539,7 +5594,18 @@
     "canton": "Oreamuno",
     "district": "Cipreses",
     "crimeType": "hurto",
-    "count": 6.97,
+    "count": 9.29,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Heredia",
+    "canton": "Santo Domingo",
+    "district": "Para",
+    "crimeType": "hurto",
+    "count": 7.04,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5572,7 +5638,7 @@
     "canton": "San Carlos",
     "district": "Quesada",
     "crimeType": "hurto",
-    "count": 18.24,
+    "count": 20.39,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5605,7 +5671,7 @@
     "canton": "Quepos",
     "district": "Savegre",
     "crimeType": "hurto",
-    "count": 16.71,
+    "count": 47.74,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5638,7 +5704,7 @@
     "canton": "Vázquez de Coronado",
     "district": "Dulce Nombre de Jesus",
     "crimeType": "hurto",
-    "count": 3.22,
+    "count": 4.03,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5693,7 +5759,7 @@
     "canton": "Corredores",
     "district": "Canoas",
     "crimeType": "hurto",
-    "count": 7.92,
+    "count": 12.79,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5759,7 +5825,7 @@
     "canton": "San Carlos",
     "district": "Cutris",
     "crimeType": "hurto",
-    "count": 1.85,
+    "count": 2.47,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5781,7 +5847,7 @@
     "canton": "Santo Domingo",
     "district": "Santo Tomas",
     "crimeType": "hurto",
-    "count": 7.43,
+    "count": 8.67,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5858,7 +5924,7 @@
     "canton": "Atenas",
     "district": "Mercedes",
     "crimeType": "hurto",
-    "count": 10.22,
+    "count": 12.78,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5891,7 +5957,7 @@
     "canton": "Belén",
     "district": "San Antonio",
     "crimeType": "hurto",
-    "count": 34.21,
+    "count": 35.07,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5935,7 +6001,7 @@
     "canton": "Alajuelita",
     "district": "San Felipe",
     "crimeType": "hurto",
-    "count": 3.05,
+    "count": 3.52,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -5957,7 +6023,7 @@
     "canton": "Belén",
     "district": "Asunción",
     "crimeType": "hurto",
-    "count": 3.95,
+    "count": 6.58,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6034,7 +6100,7 @@
     "canton": "Siquirres",
     "district": "Pacuarito",
     "crimeType": "hurto",
-    "count": 7.26,
+    "count": 9.08,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6067,7 +6133,7 @@
     "canton": "Goicoechea",
     "district": "Ipís",
     "crimeType": "hurto",
-    "count": 3.37,
+    "count": 5.21,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6100,7 +6166,7 @@
     "canton": "Desamparados",
     "district": "San Miguel",
     "crimeType": "hurto",
-    "count": 3.8,
+    "count": 4.56,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6122,7 +6188,7 @@
     "canton": "Pérez Zeledón",
     "district": "Daniel Flores",
     "crimeType": "hurto",
-    "count": 12.89,
+    "count": 14.57,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6155,7 +6221,7 @@
     "canton": "Pérez Zeledón",
     "district": "Rio Nuevo",
     "crimeType": "hurto",
-    "count": 5.68,
+    "count": 8.52,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6188,7 +6254,7 @@
     "canton": "Mora",
     "district": "Colon",
     "crimeType": "hurto",
-    "count": 6.28,
+    "count": 7.99,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6210,7 +6276,7 @@
     "canton": "Naranjo",
     "district": "Naranjo",
     "crimeType": "hurto",
-    "count": 7.43,
+    "count": 9.15,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6232,7 +6298,7 @@
     "canton": "Upala",
     "district": "Upala",
     "crimeType": "hurto",
-    "count": 23.52,
+    "count": 24.09,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6265,7 +6331,7 @@
     "canton": "Puntarenas",
     "district": "Puntarenas",
     "crimeType": "hurto",
-    "count": 23.94,
+    "count": 32.56,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6298,7 +6364,7 @@
     "canton": "Pococí",
     "district": "Roxana",
     "crimeType": "hurto",
-    "count": 2.89,
+    "count": 4.81,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6320,7 +6386,7 @@
     "canton": "Guatuso",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 11.57,
+    "count": 12.53,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6353,7 +6419,7 @@
     "canton": "La Cruz",
     "district": "La Cruz",
     "crimeType": "hurto",
-    "count": 13.9,
+    "count": 16.09,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6386,7 +6452,7 @@
     "canton": "Cañas",
     "district": "Canas",
     "crimeType": "hurto",
-    "count": 17.67,
+    "count": 20.61,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6430,7 +6496,7 @@
     "canton": "Cartago",
     "district": "Aguacaliente",
     "crimeType": "hurto",
-    "count": 5.95,
+    "count": 6.76,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6463,7 +6529,7 @@
     "canton": "Corredores",
     "district": "Corredores",
     "crimeType": "hurto",
-    "count": 17.88,
+    "count": 19.87,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6573,7 +6639,7 @@
     "canton": "Sarapiquí",
     "district": "Puerto Viejo",
     "crimeType": "hurto",
-    "count": 8.39,
+    "count": 9.89,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6595,7 +6661,7 @@
     "canton": "San Ramón",
     "district": "Angeles",
     "crimeType": "hurto",
-    "count": 1.0,
+    "count": 2.0,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6628,7 +6694,7 @@
     "canton": "San Carlos",
     "district": "Pital",
     "crimeType": "hurto",
-    "count": 4.52,
+    "count": 4.9,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6694,7 +6760,7 @@
     "canton": "Santa Ana",
     "district": "Santa Ana",
     "crimeType": "hurto",
-    "count": 15.37,
+    "count": 26.13,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6716,7 +6782,7 @@
     "canton": "Liberia",
     "district": "Nacascolo",
     "crimeType": "hurto",
-    "count": 21.54,
+    "count": 24.62,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6760,7 +6826,7 @@
     "canton": "Santa Bárbara",
     "district": "Santa Barbara",
     "crimeType": "hurto",
-    "count": 29.54,
+    "count": 31.09,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6772,6 +6838,17 @@
     "district": "Concepción",
     "crimeType": "robo",
     "count": 9.43,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Heredia",
+    "canton": "San Isidro",
+    "district": "Concepción",
+    "crimeType": "hurto",
+    "count": 6.29,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6793,7 +6870,7 @@
     "canton": "Acosta",
     "district": "San Ignacio",
     "crimeType": "hurto",
-    "count": 2.1,
+    "count": 4.2,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6826,7 +6903,7 @@
     "canton": "Santa Bárbara",
     "district": "San Juan",
     "crimeType": "hurto",
-    "count": 5.24,
+    "count": 7.34,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6848,7 +6925,7 @@
     "canton": "Puriscal",
     "district": "Santiago",
     "crimeType": "hurto",
-    "count": 7.89,
+    "count": 9.47,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6903,7 +6980,7 @@
     "canton": "Santo Domingo",
     "district": "Santa Rosa",
     "crimeType": "hurto",
-    "count": 2.12,
+    "count": 4.24,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6936,7 +7013,7 @@
     "canton": "Desamparados",
     "district": "San Rafael Arriba",
     "crimeType": "hurto",
-    "count": 4.27,
+    "count": 14.41,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -6980,7 +7057,7 @@
     "canton": "Corredores",
     "district": "Laurel",
     "crimeType": "hurto",
-    "count": 6.41,
+    "count": 7.21,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7024,6 +7101,17 @@
     "canton": "Grecia",
     "district": "Bolivar",
     "crimeType": "robo",
+    "count": 1.08,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Alajuela",
+    "canton": "Grecia",
+    "district": "Bolivar",
+    "crimeType": "hurto",
     "count": 1.08,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
@@ -7079,7 +7167,7 @@
     "canton": "Desamparados",
     "district": "Patarra",
     "crimeType": "hurto",
-    "count": 1.97,
+    "count": 2.63,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7112,7 +7200,7 @@
     "canton": "Guácimo",
     "district": "Rio Jiménez",
     "crimeType": "hurto",
-    "count": 1.64,
+    "count": 2.46,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7134,7 +7222,7 @@
     "canton": "Santa Ana",
     "district": "Pozos",
     "crimeType": "hurto",
-    "count": 7.54,
+    "count": 12.25,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7186,6 +7274,17 @@
     "year": 2025,
     "period": "I Semestre",
     "province": "Alajuela",
+    "canton": "Poás",
+    "district": "Carrillos",
+    "crimeType": "hurto",
+    "count": 0.86,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Alajuela",
     "canton": "San Carlos",
     "district": "Pocosol",
     "crimeType": "robo",
@@ -7211,7 +7310,7 @@
     "canton": "San Carlos",
     "district": "Pocosol",
     "crimeType": "hurto",
-    "count": 5.93,
+    "count": 6.92,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7233,7 +7332,7 @@
     "canton": "Nicoya",
     "district": "Mansión",
     "crimeType": "hurto",
-    "count": 1.73,
+    "count": 3.46,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7277,7 +7376,7 @@
     "canton": "San Ramón",
     "district": "Alfaro",
     "crimeType": "hurto",
-    "count": 5.83,
+    "count": 7.0,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7310,7 +7409,7 @@
     "canton": "Pérez Zeledón",
     "district": "San Isidro de el General",
     "crimeType": "hurto",
-    "count": 17.71,
+    "count": 19.77,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7343,7 +7442,7 @@
     "canton": "Paraíso",
     "district": "Llanos de Santa Lucia",
     "crimeType": "hurto",
-    "count": 3.0,
+    "count": 4.5,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7376,7 +7475,7 @@
     "canton": "San Ramón",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 4.49,
+    "count": 7.19,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7398,7 +7497,7 @@
     "canton": "Talamanca",
     "district": "Bratsi",
     "crimeType": "hurto",
-    "count": 5.43,
+    "count": 7.24,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7431,7 +7530,7 @@
     "canton": "Tilarán",
     "district": "Arenal",
     "crimeType": "hurto",
-    "count": 7.32,
+    "count": 18.3,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7453,7 +7552,7 @@
     "canton": "Flores",
     "district": "Barrantes",
     "crimeType": "hurto",
-    "count": 3.66,
+    "count": 5.49,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7475,7 +7574,7 @@
     "canton": "El Guarco",
     "district": "Tejar",
     "crimeType": "hurto",
-    "count": 6.97,
+    "count": 8.07,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7519,7 +7618,7 @@
     "canton": "San Rafael",
     "district": "Angeles",
     "crimeType": "hurto",
-    "count": 4.5,
+    "count": 6.0,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7552,7 +7651,7 @@
     "canton": "Goicoechea",
     "district": "Calle Blancos",
     "crimeType": "hurto",
-    "count": 3.79,
+    "count": 7.58,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7629,7 +7728,7 @@
     "canton": "Pococí",
     "district": "Cariari",
     "crimeType": "hurto",
-    "count": 3.16,
+    "count": 3.65,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7662,7 +7761,7 @@
     "canton": "Vázquez de Coronado",
     "district": "Patalillo",
     "crimeType": "hurto",
-    "count": 0.39,
+    "count": 1.18,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7728,7 +7827,7 @@
     "canton": "Desamparados",
     "district": "San Rafael Abajo",
     "crimeType": "hurto",
-    "count": 6.67,
+    "count": 10.0,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7761,7 +7860,7 @@
     "canton": "Parrita",
     "district": "Parrita",
     "crimeType": "hurto",
-    "count": 8.28,
+    "count": 14.72,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7827,7 +7926,7 @@
     "canton": "Nicoya",
     "district": "Samara",
     "crimeType": "hurto",
-    "count": 33.26,
+    "count": 43.65,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7882,7 +7981,7 @@
     "canton": "Golfito",
     "district": "Golfito",
     "crimeType": "hurto",
-    "count": 21.05,
+    "count": 24.42,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -7992,7 +8091,7 @@
     "canton": "Oreamuno",
     "district": "Cot",
     "crimeType": "hurto",
-    "count": 5.17,
+    "count": 7.76,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8025,7 +8124,7 @@
     "canton": "La Unión",
     "district": "Tres Ríos",
     "crimeType": "hurto",
-    "count": 29.2,
+    "count": 36.77,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8124,7 +8223,7 @@
     "canton": "Desamparados",
     "district": "Damas",
     "crimeType": "hurto",
-    "count": 4.38,
+    "count": 5.01,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8190,7 +8289,7 @@
     "canton": "Carrillo",
     "district": "Filadelfia",
     "crimeType": "hurto",
-    "count": 6.58,
+    "count": 7.68,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8212,7 +8311,7 @@
     "canton": "Grecia",
     "district": "Puente de Piedra",
     "crimeType": "hurto",
-    "count": 2.94,
+    "count": 3.67,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8245,7 +8344,7 @@
     "canton": "Guácimo",
     "district": "Guácimo",
     "crimeType": "hurto",
-    "count": 8.84,
+    "count": 9.21,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8322,7 +8421,7 @@
     "canton": "La Unión",
     "district": "Concepción",
     "crimeType": "hurto",
-    "count": 5.1,
+    "count": 7.65,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8377,7 +8476,7 @@
     "canton": "Quepos",
     "district": "Naranjito",
     "crimeType": "hurto",
-    "count": 6.99,
+    "count": 9.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8432,7 +8531,7 @@
     "canton": "Sarapiquí",
     "district": "Horquetas",
     "crimeType": "hurto",
-    "count": 5.56,
+    "count": 5.82,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8487,7 +8586,7 @@
     "canton": "San Carlos",
     "district": "Venecia",
     "crimeType": "hurto",
-    "count": 2.39,
+    "count": 4.78,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8509,7 +8608,7 @@
     "canton": "Poás",
     "district": "San Pedro",
     "crimeType": "hurto",
-    "count": 3.61,
+    "count": 4.81,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8542,7 +8641,7 @@
     "canton": "Santo Domingo",
     "district": "San Vicente",
     "crimeType": "hurto",
-    "count": 4.88,
+    "count": 6.1,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8586,7 +8685,7 @@
     "canton": "Belén",
     "district": "Rivera",
     "crimeType": "hurto",
-    "count": 18.94,
+    "count": 23.99,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8619,7 +8718,7 @@
     "canton": "Oreamuno",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 7.48,
+    "count": 10.88,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8652,7 +8751,7 @@
     "canton": "San Pablo",
     "district": "San Pablo",
     "crimeType": "hurto",
-    "count": 4.17,
+    "count": 6.02,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8674,7 +8773,7 @@
     "canton": "Cartago",
     "district": "Carmen",
     "crimeType": "hurto",
-    "count": 8.17,
+    "count": 11.75,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8696,7 +8795,7 @@
     "canton": "Siquirres",
     "district": "Cairo",
     "crimeType": "hurto",
-    "count": 6.41,
+    "count": 7.69,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8729,7 +8828,7 @@
     "canton": "Alajuela",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 4.85,
+    "count": 12.55,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8762,7 +8861,7 @@
     "canton": "San Carlos",
     "district": "Aguas Zarcas",
     "crimeType": "hurto",
-    "count": 3.68,
+    "count": 4.05,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8795,7 +8894,7 @@
     "canton": "Desamparados",
     "district": "Gravilias",
     "crimeType": "hurto",
-    "count": 2.87,
+    "count": 4.59,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8872,7 +8971,7 @@
     "canton": "Santa Ana",
     "district": "Salitral",
     "crimeType": "hurto",
-    "count": 10.44,
+    "count": 12.18,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8927,7 +9026,7 @@
     "canton": "Carrillo",
     "district": "Sardinal",
     "crimeType": "hurto",
-    "count": 8.63,
+    "count": 11.51,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -8993,7 +9092,7 @@
     "canton": "Moravia",
     "district": "Trinidad",
     "crimeType": "hurto",
-    "count": 2.06,
+    "count": 3.3,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9015,7 +9114,7 @@
     "canton": "Tibás",
     "district": "Anselmo Llorente",
     "crimeType": "hurto",
-    "count": 4.6,
+    "count": 13.04,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9048,7 +9147,7 @@
     "canton": "San José",
     "district": "Zapote",
     "crimeType": "hurto",
-    "count": 14.03,
+    "count": 20.37,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9092,7 +9191,7 @@
     "canton": "Puntarenas",
     "district": "Chacarita",
     "crimeType": "hurto",
-    "count": 5.94,
+    "count": 6.85,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9158,7 +9257,7 @@
     "canton": "Alajuela",
     "district": "Desamparado S",
     "crimeType": "hurto",
-    "count": 5.5,
+    "count": 7.24,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9224,7 +9323,7 @@
     "canton": "Heredia",
     "district": "Mercedes",
     "crimeType": "hurto",
-    "count": 4.54,
+    "count": 4.86,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9323,7 +9422,7 @@
     "canton": "San José",
     "district": "Hatillo",
     "crimeType": "hurto",
-    "count": 4.07,
+    "count": 8.62,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9356,7 +9455,7 @@
     "canton": "Santa Bárbara",
     "district": "Jesus",
     "crimeType": "hurto",
-    "count": 1.64,
+    "count": 4.1,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9389,7 +9488,7 @@
     "canton": "San José",
     "district": "Hospital",
     "crimeType": "hurto",
-    "count": 130.23,
+    "count": 151.18,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9466,7 +9565,7 @@
     "canton": "Cartago",
     "district": "Guadalupe",
     "crimeType": "hurto",
-    "count": 14.32,
+    "count": 18.5,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9499,7 +9598,7 @@
     "canton": "Heredia",
     "district": "San Francisco",
     "crimeType": "hurto",
-    "count": 9.09,
+    "count": 12.82,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9532,7 +9631,7 @@
     "canton": "Esparza",
     "district": "Espíritu Santo",
     "crimeType": "hurto",
-    "count": 5.74,
+    "count": 8.83,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9543,6 +9642,17 @@
     "canton": "Desamparados",
     "district": "San Cristóbal",
     "crimeType": "robo",
+    "count": 2.07,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Desamparados",
+    "district": "San Cristóbal",
+    "crimeType": "hurto",
     "count": 2.07,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
@@ -9576,7 +9686,7 @@
     "canton": "Liberia",
     "district": "Liberia",
     "crimeType": "hurto",
-    "count": 30.91,
+    "count": 35.68,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9610,6 +9720,17 @@
     "district": "San Juan de Mata",
     "crimeType": "robo",
     "count": 12.62,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "San José",
+    "canton": "Turrubares",
+    "district": "San Juan de Mata",
+    "crimeType": "hurto",
+    "count": 6.31,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9653,7 +9774,7 @@
     "canton": "San José",
     "district": "Uruca",
     "crimeType": "hurto",
-    "count": 12.97,
+    "count": 20.25,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9708,7 +9829,7 @@
     "canton": "Alajuela",
     "district": "San Isidro",
     "crimeType": "hurto",
-    "count": 4.74,
+    "count": 6.03,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9763,7 +9884,7 @@
     "canton": "Garabito",
     "district": "Tárcoles",
     "crimeType": "hurto",
-    "count": 14.11,
+    "count": 36.91,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9775,6 +9896,17 @@
     "district": "Tárcoles",
     "crimeType": "violacion",
     "count": 1.09,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Heredia",
+    "canton": "Santo Domingo",
+    "district": "Tures",
+    "crimeType": "hurto",
+    "count": 2.19,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9796,7 +9928,7 @@
     "canton": "Pérez Zeledón",
     "district": "Cajón",
     "crimeType": "hurto",
-    "count": 4.44,
+    "count": 5.55,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9851,7 +9983,7 @@
     "canton": "La Unión",
     "district": "San Juan",
     "crimeType": "hurto",
-    "count": 5.01,
+    "count": 10.64,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9939,7 +10071,7 @@
     "canton": "Talamanca",
     "district": "Cahuita",
     "crimeType": "hurto",
-    "count": 73.57,
+    "count": 89.69,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -9972,7 +10104,7 @@
     "canton": "Montes de Oca",
     "district": "Sabanilla",
     "crimeType": "hurto",
-    "count": 3.52,
+    "count": 9.15,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10038,7 +10170,7 @@
     "canton": "Alajuela",
     "district": "Rio Segundo",
     "crimeType": "hurto",
-    "count": 21.62,
+    "count": 33.87,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10082,7 +10214,7 @@
     "canton": "Alajuela",
     "district": "San Jose",
     "crimeType": "hurto",
-    "count": 3.15,
+    "count": 5.19,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10126,7 +10258,7 @@
     "canton": "Puntarenas",
     "district": "Barranca",
     "crimeType": "hurto",
-    "count": 14.73,
+    "count": 15.71,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10269,7 +10401,7 @@
     "canton": "Alajuela",
     "district": "Sabanilla",
     "crimeType": "hurto",
-    "count": 7.04,
+    "count": 7.82,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10368,7 +10500,7 @@
     "canton": "Nicoya",
     "district": "Nicoya",
     "crimeType": "hurto",
-    "count": 21.42,
+    "count": 26.14,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10401,7 +10533,7 @@
     "canton": "Alajuelita",
     "district": "San Antonio",
     "crimeType": "hurto",
-    "count": 6.5,
+    "count": 8.12,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10489,7 +10621,7 @@
     "canton": "Moravia",
     "district": "San Vicente",
     "crimeType": "hurto",
-    "count": 11.92,
+    "count": 19.76,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10522,7 +10654,7 @@
     "canton": "Vázquez de Coronado",
     "district": "San Isidro",
     "crimeType": "hurto",
-    "count": 9.1,
+    "count": 14.99,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10555,7 +10687,7 @@
     "canton": "Alajuela",
     "district": "Carrizal",
     "crimeType": "hurto",
-    "count": 3.24,
+    "count": 4.32,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10588,7 +10720,7 @@
     "canton": "Santa Cruz",
     "district": "Santa Cruz",
     "crimeType": "hurto",
-    "count": 42.52,
+    "count": 55.42,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10698,7 +10830,7 @@
     "canton": "Quepos",
     "district": "Quepos",
     "crimeType": "hurto",
-    "count": 36.66,
+    "count": 45.73,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10720,7 +10852,7 @@
     "canton": "Dota",
     "district": "Copey",
     "crimeType": "hurto",
-    "count": 4.74,
+    "count": 14.22,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10786,7 +10918,7 @@
     "canton": "Alajuela",
     "district": "San Antonio",
     "crimeType": "hurto",
-    "count": 8.01,
+    "count": 10.17,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10819,7 +10951,7 @@
     "canton": "La Unión",
     "district": "San Rafael",
     "crimeType": "hurto",
-    "count": 4.22,
+    "count": 5.43,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10863,7 +10995,7 @@
     "canton": "Alajuela",
     "district": "Turrucares",
     "crimeType": "hurto",
-    "count": 1.06,
+    "count": 6.34,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10918,7 +11050,7 @@
     "canton": "San José",
     "district": "Catedral",
     "crimeType": "hurto",
-    "count": 218.95,
+    "count": 243.7,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10962,7 +11094,7 @@
     "canton": "San Ramón",
     "district": "San Ramon",
     "crimeType": "hurto",
-    "count": 30.78,
+    "count": 32.98,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -10995,7 +11127,7 @@
     "canton": "Goicoechea",
     "district": "San Francisco",
     "crimeType": "hurto",
-    "count": 12.26,
+    "count": 24.52,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11017,7 +11149,7 @@
     "canton": "Esparza",
     "district": "Macacona",
     "crimeType": "hurto",
-    "count": 14.14,
+    "count": 17.68,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11105,7 +11237,7 @@
     "canton": "Alajuela",
     "district": "Tambor",
     "crimeType": "hurto",
-    "count": 5.42,
+    "count": 7.45,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11149,7 +11281,7 @@
     "canton": "Orotina",
     "district": "Orotina",
     "crimeType": "hurto",
-    "count": 20.3,
+    "count": 24.91,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11193,7 +11325,7 @@
     "canton": "Puntarenas",
     "district": "Puntarenas",
     "crimeType": "hurto",
-    "count": 36.39,
+    "count": 42.14,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11245,6 +11377,17 @@
     "year": 2025,
     "period": "I Semestre",
     "province": "Alajuela",
+    "canton": "Atenas",
+    "district": "San Isidro",
+    "crimeType": "hurto",
+    "count": 2.77,
+    "unit": "rate_per_10k",
+    "source": "ATLAS I-2025_y_anexo"
+  },
+  {
+    "year": 2025,
+    "period": "I Semestre",
+    "province": "Alajuela",
     "canton": "Alajuela",
     "district": "Sarapiquí",
     "crimeType": "robo",
@@ -11259,7 +11402,7 @@
     "canton": "Alajuela",
     "district": "Sarapiquí",
     "crimeType": "hurto",
-    "count": 2.42,
+    "count": 9.68,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11325,7 +11468,7 @@
     "canton": "Nicoya",
     "district": "Nosara",
     "crimeType": "hurto",
-    "count": 17.23,
+    "count": 21.21,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11347,7 +11490,7 @@
     "canton": "Alajuela",
     "district": "Garita",
     "crimeType": "hurto",
-    "count": 12.36,
+    "count": 15.45,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11369,7 +11512,7 @@
     "canton": "Cartago",
     "district": "Oriental",
     "crimeType": "hurto",
-    "count": 61.37,
+    "count": 72.01,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11424,7 +11567,7 @@
     "canton": "San Mateo",
     "district": "San Mateo",
     "crimeType": "hurto",
-    "count": 3.24,
+    "count": 6.48,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11468,7 +11611,7 @@
     "canton": "Garabito",
     "district": "Jaco",
     "crimeType": "hurto",
-    "count": 49.15,
+    "count": 90.62,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11501,7 +11644,7 @@
     "canton": "Osa",
     "district": "Bahía Ballena",
     "crimeType": "hurto",
-    "count": 127.51,
+    "count": 161.51,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },
@@ -11545,7 +11688,7 @@
     "canton": "Puntarenas",
     "district": "Cóbano",
     "crimeType": "hurto",
-    "count": 83.47,
+    "count": 112.63,
     "unit": "rate_per_10k",
     "source": "ATLAS I-2025_y_anexo"
   },

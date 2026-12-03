@@ -1,27 +1,27 @@
 import Link from "next/link";
-import { Compass, Home, ArrowLeft } from "lucide-react";
+import { Compass, House, Map as MapIcon } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex-1 flex items-center justify-center px-6 py-24">
-      <div className="text-center max-w-md">
-        <div className="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto mb-6">
-          <Compass size={28} className="text-slate-500" />
+    <div className="wrap flex flex-1 items-center justify-center py-16 md:py-24">
+      <div className="max-w-md text-center">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-100">
+          <Compass aria-hidden className="size-8 text-brand-800" strokeWidth={1.75} />
         </div>
-        <p className="text-xs text-red-500 uppercase tracking-widest font-semibold mb-2">Error 404</p>
-        <h1 className="text-3xl font-black text-white mb-3">Página no encontrada</h1>
-        <p className="text-slate-400 text-sm leading-relaxed mb-8">
-          La ruta que buscas no existe en este atlas. Puede que haya sido movida
-          o que la URL esté incorrecta.
+        <h1 className="mt-6 text-3xl font-bold text-ink md:text-4xl">No encontramos esta página</h1>
+        <p className="mt-3 text-ink-2">
+          Puede que el enlace esté mal escrito o que la página se haya movido. Desde el inicio puede buscar su zona o ver
+          el mapa.
         </p>
-        <div className="flex flex-wrap gap-3 justify-center">
+        <p className="mt-2 text-sm text-ink-3">Error 404</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/" className="btn-primary">
-            <Home size={14} />
+            <House aria-hidden className="size-4" />
             Ir al inicio
           </Link>
-          <Link href="/atlas" className="btn-outline">
-            <ArrowLeft size={14} />
-            Ver el atlas
+          <Link href="/mapa" className="btn-outline">
+            <MapIcon aria-hidden className="size-4" />
+            Ver el mapa
           </Link>
         </div>
       </div>

@@ -1,13 +1,30 @@
 "use client";
-import { useState } from "react";
+
+import { useMemo, useState } from "react";
+import { CircleCheck, ExternalLink } from "lucide-react";
 import type { ManifestEntry } from "@/lib/data";
 
-export default function FuentesClient({ sources }: { sources: ManifestEntry[] }) {
+const nf = new Intl.NumberFormat("es-CR");
+
+/** Base name shared by a file and its extracted copy: "X.pdf" and "X_pdf.json" are both "X". */
+function baseName(filename: string): string {
+  return filename.replace(/_pdf\.json$/i, "").replace(/\.pdf$/i, "");
+}
+
+function isExcel(f: ManifestEntry): boolean {
+  return /\.xlsx?$/i.test(f.originalUrl ?? "") || (f.filename.endsWith(".json") && !f.filename.includes("_pdf"));
+}
+
+export default function FuentesClient({ sources, used }: { sources: ManifestEntry[]; used: string[] }) {
   const [showRef, setShowRef] = useState(false);
 
+  const usedSet = useMemo(() => new Set(used), [used]);
+  const isUsed = (f: ManifestEntry) => usedSet.has(f.filename) || usedSet.has(baseName(f.filename));
+
   const dataSources = sources.filter((s) => !s.reference_only);
-  const refSources  = sources.filter((s) => s.reference_only);
-  const displayed   = showRef ? sources : dataSources;
+  const refSources = sources.filter((s) => s.reference_only);
+  const displayed = showRef ? sources : dataSources;
+  const usedCount = sources.filter(isUsed).length;
 
   const byYear: Record<number, ManifestEntry[]> = {};
   displayed.forEach((s) => {
@@ -15,64 +32,81 @@ export default function FuentesClient({ sources }: { sources: ManifestEntry[] })
     if (!byYear[y]) byYear[y] = [];
     byYear[y].push(s);
   });
+  // Within a year, the files we use come first.
+  for (const list of Object.values(byYear)) {
+    list.sort((a, b) => Number(isUsed(b)) - Number(isUsed(a)) || a.title.localeCompare(b.title, "es"));
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-base font-semibold text-white">
-          Publicaciones ({displayed.length}{!showRef ? ` de ${sources.length}` : ""})
-        </h2>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />Excel</span>
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block" />PDF datos</span>
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-slate-500 inline-block" />PDF ref.</span>
-        </div>
-        {refSources.length > 0 && (
-          <button onClick={() => setShowRef((v) => !v)}
-            className="ml-auto text-xs text-slate-500 hover:text-slate-300 border border-slate-700 rounded px-2.5 py-1 transition-colors">
-            {showRef
-              ? `Ocultar ${refSources.length} fuentes de referencia`
-              : `Mostrar ${refSources.length} fuentes de referencia`}
-          </button>
-        )}
+    <section aria-labelledby="publicaciones" className="mt-12">
+      <h2 id="publicaciones" className="text-2xl font-bold text-ink">
+        Publicaciones
+      </h2>
+      <p className="mt-2 max-w-[65ch] text-ink-2">
+        Encontramos <span className="num">{nf.format(sources.length)}</span> publicaciones. Usamos las cifras de{" "}
+        <span className="num">{nf.format(usedCount)}</span>: los anexos estadísticos con tablas por distrito. Las demás son
+        informes que listamos solo para consulta.
+      </p>
+      {refSources.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setShowRef((v) => !v)}
+          aria-pressed={showRef}
+          className="btn-outline mt-4"
+        >
+          {showRef
+            ? `Ocultar ${nf.format(refSources.length)} documentos de referencia`
+            : `Mostrar también ${nf.format(refSources.length)} documentos de referencia`}
+        </button>
+      )}
+
+      <div className="mt-8 space-y-8">
+        {Object.entries(byYear)
+          .sort(([a], [b]) => Number(b) - Number(a))
+          .map(([year, files]) => (
+            <div key={year}>
+              <h3 className="num text-lg font-bold text-ink">{year === "0" ? "Sin año" : year}</h3>
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+                {files.map((f) => {
+                  const usedFile = isUsed(f);
+                  return (
+                    <li
+                      key={f.filename}
+                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
+                    >
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="font-bold text-ink">{f.title}</p>
+                        <p className="text-sm text-ink-3">{isExcel(f) ? "Excel" : "PDF"}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        {usedFile ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 py-1 pl-2 pr-3 text-sm font-bold text-brand-900">
+                            <CircleCheck aria-hidden className="size-4" strokeWidth={2.5} />
+                            Usamos sus cifras
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-near-bg px-3 py-1 text-sm text-ink-2">Solo consulta</span>
+                        )}
+                        {f.originalUrl && (
+                          <a
+                            href={f.originalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-700 hover:underline"
+                          >
+                            Ver original
+                            <ExternalLink aria-hidden className="size-4" />
+                            <span className="sr-only">: {f.title} (abre en otra pestaña)</span>
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
       </div>
-      {Object.entries(byYear).sort(([a], [b]) => Number(b) - Number(a)).map(([year, files]) => (
-        <div key={year}>
-          <h3 className="text-sm font-medium text-slate-400 uppercase tracking-wider mb-3">
-            {year === "0" ? "Año desconocido" : year}
-          </h3>
-          <div className="space-y-2">
-            {files.map((f) => {
-              const isExcel = f.filename.endsWith(".json") && !f.filename.includes("_pdf");
-              const isPdfData = f.sheets.includes("pdf_extracted");
-              return (
-                <div key={f.filename} className="rounded-lg border border-slate-800 bg-slate-900/40 px-4 py-3 flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white mb-0.5">{f.title}</p>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border ${
-                      isExcel
-                        ? "border-emerald-800 text-emerald-400 bg-emerald-950/40"
-                        : isPdfData
-                        ? "border-purple-800 text-purple-400 bg-purple-950/40"
-                        : "border-slate-700 text-slate-400 bg-slate-800/40"
-                    }`}>
-                      {isExcel ? "Excel" : isPdfData ? "PDF" : "PDF ref."}
-                    </span>
-                    {f.originalUrl && (
-                      <a href={f.originalUrl} target="_blank" rel="noopener noreferrer"
-                        className="text-xs text-red-400 hover:text-red-300 transition-colors">
-                        Fuente ↗
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
+    </section>
   );
 }
