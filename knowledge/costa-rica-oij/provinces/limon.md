@@ -11,21 +11,21 @@ tags: province, limon, costa-rica
 
 | Crime Type | Count | % of Province | % of National |
 |---|---|---|---|
-| armas | 205.09 | 8.5% | 13.0% |
-| homicidio | 66.3 | 2.7% | 22.9% |
-| hurto | 291.24 | 12.0% | 14.3% |
-| narcotrafico | 571.97 | 23.6% | 12.4% |
-| penalizacion_violencia | 96.28 | 4.0% | 11.0% |
-| robo | 1,058.88 | 43.7% | 18.0% |
-| violacion | 39.3 | 1.6% | 17.5% |
-| violencia_domestica | 92.88 | 3.8% | 7.6% |
+| armas | 44.99 | 2.3% | 11.0% |
+| homicidio | 26.64 | 1.4% | 32.2% |
+| hurto | 282.51 | 14.5% | 11.8% |
+| narcotrafico | 678.04 | 34.8% | 12.3% |
+| penalizacion_violencia | 121.01 | 6.2% | 10.8% |
+| robo | 685.58 | 35.2% | 18.9% |
+| violacion | 16.59 | 0.9% | 13.4% |
+| violencia_domestica | 92.17 | 4.7% | 9.0% |
 
-**Total**: 2,421.94 crimes
+**Total**: 1,947.53 crimes
 
 ## Top 3 Crime Types
-- **robo**: 1,058.88 (43.7%)
-- **narcotrafico**: 571.97 (23.6%)
-- **hurto**: 291.24 (12.0%)
+- **robo**: 685.58 (35.2%)
+- **narcotrafico**: 678.04 (34.8%)
+- **hurto**: 282.51 (14.5%)
 
 ## Geographic/Contextual Notes
 See parent dataset [[index]] for national context and trend analysis.

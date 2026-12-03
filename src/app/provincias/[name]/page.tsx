@@ -7,7 +7,7 @@ import ProvinceLocator from "@/components/ProvinceLocator";
 import TrendChart from "@/components/TrendChart";
 import { CompareBars, VerdictBadge } from "@/components/Verdict";
 import { PROVINCES, getProvinceProfile, type ProvinceCrime } from "@/lib/facts";
-import { CRIMES, PER_10K, changeWords, fmtNumber, fmtRate } from "@/lib/crimes";
+import { CRIMES, PER_10K, changeWords, fmtNumber, fmtRate, joinList } from "@/lib/crimes";
 
 type Params = Promise<{ name: string }>;
 
@@ -65,7 +65,7 @@ function CrimeSection({ place, pc, level = 2 }: { place: string; pc: ProvinceCri
             <p className="mt-4 flex items-start gap-2 text-sm text-ink-2">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn-ink" />
               <span>
-                Los datos de {pc.doubtfulYears.join(", ")} parecen tener errores. Aparecen en el gráfico como dato dudoso.
+                Los datos de {joinList(pc.doubtfulYears.map(String))} parecen tener errores. Aparecen en el gráfico como dato dudoso.
               </span>
             </p>
           )}

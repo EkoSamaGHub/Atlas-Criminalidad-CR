@@ -93,17 +93,27 @@ function Converge({
   );
 }
 
-/** Columns of the official table added into one number. */
-export function SumNeuron({ parts, total, result }: { parts: { label: string; value: number }[]; total: number; result: string }) {
+/** Several numbers added into one: table columns (rates, 2 decimals) or case counts (digits 0). */
+export function SumNeuron({
+  parts,
+  total,
+  result,
+  digits = 2,
+}: {
+  parts: { label: string; value: number }[];
+  total: number;
+  result: string;
+  digits?: number;
+}) {
   return (
     <Converge
-      label={`${parts.map((p) => `${p.label} ${fmtNumber(p.value, 2)}`).join(" más ")} da ${result}: ${fmtNumber(total, 2)}`}
-      inputs={parts.map((p) => ({ left: p.label, right: fmtNumber(p.value, 2) }))}
+      label={`${parts.map((p) => `${p.label} ${fmtNumber(p.value, digits)}`).join(" más ")} da ${result}: ${fmtNumber(total, digits)}`}
+      inputs={parts.map((p) => ({ left: p.label, right: fmtNumber(p.value, digits) }))}
       hub="Σ"
       output={
         <>
           <span className="block text-sm text-ink-2">{result}</span>
-          <span className="num text-lg font-bold text-ink">{fmtNumber(total, 2)}</span>
+          <span className="num text-lg font-bold text-ink">{fmtNumber(total, digits)}</span>
         </>
       }
     />

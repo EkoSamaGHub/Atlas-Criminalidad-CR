@@ -15,16 +15,28 @@ function isExcel(f: ManifestEntry): boolean {
   return /\.xlsx?$/i.test(f.originalUrl ?? "") || (f.filename.endsWith(".json") && !f.filename.includes("_pdf"));
 }
 
-export default function FuentesClient({ sources, used }: { sources: ManifestEntry[]; used: string[] }) {
+export default function FuentesClient({
+  sources,
+  used,
+  checkOnly = [],
+}: {
+  sources: ManifestEntry[];
+  used: string[];
+  /** Files the site reads only to check the official tables. */
+  checkOnly?: string[];
+}) {
   const [showRef, setShowRef] = useState(false);
 
   const usedSet = useMemo(() => new Set(used), [used]);
+  const checkSet = useMemo(() => new Set(checkOnly), [checkOnly]);
   const isUsed = (f: ManifestEntry) => usedSet.has(f.filename) || usedSet.has(baseName(f.filename));
+  const isChecked = (f: ManifestEntry) => !isUsed(f) && (checkSet.has(f.filename) || checkSet.has(baseName(f.filename)));
 
   const dataSources = sources.filter((s) => !s.reference_only);
   const refSources = sources.filter((s) => s.reference_only);
   const displayed = showRef ? sources : dataSources;
   const usedCount = sources.filter(isUsed).length;
+  const checkedCount = sources.filter(isChecked).length;
 
   const byYear: Record<number, ManifestEntry[]> = {};
   displayed.forEach((s) => {
@@ -34,7 +46,8 @@ export default function FuentesClient({ sources, used }: { sources: ManifestEntr
   });
   // Within a year, the files we use come first.
   for (const list of Object.values(byYear)) {
-    list.sort((a, b) => Number(isUsed(b)) - Number(isUsed(a)) || a.title.localeCompare(b.title, "es"));
+    const rank = (f: ManifestEntry) => (isUsed(f) ? 2 : isChecked(f) ? 1 : 0);
+    list.sort((a, b) => rank(b) - rank(a) || a.title.localeCompare(b.title, "es"));
   }
 
   return (
@@ -44,8 +57,22 @@ export default function FuentesClient({ sources, used }: { sources: ManifestEntr
       </h2>
       <p className="mt-2 max-w-[65ch] text-ink-2">
         Encontramos <span className="num">{nf.format(sources.length)}</span> publicaciones. Usamos las cifras de{" "}
-        <span className="num">{nf.format(usedCount)}</span>: los anexos estadísticos con tablas por distrito. Las demás son
-        informes que listamos solo para consulta.
+        <span className="num">{nf.format(usedCount)}</span>: los anexos estadísticos con tablas por distrito.
+        {checkedCount > 0 && (
+          <>
+            {" "}
+            {checkedCount === 1 ? (
+              "De una más"
+            ) : (
+              <>
+                De <span className="num">{nf.format(checkedCount)}</span> más
+              </>
+            )}{" "}
+            solo usamos sus tablas de robos y hurtos para revisar, porque esos delitos los contamos con la lista de casos
+            del OIJ.
+          </>
+        )}{" "}
+        Las demás son informes que listamos solo para consulta.
       </p>
       {refSources.length > 0 && (
         <button
@@ -69,6 +96,7 @@ export default function FuentesClient({ sources, used }: { sources: ManifestEntr
               <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
                 {files.map((f) => {
                   const usedFile = isUsed(f);
+                  const checkedFile = isChecked(f);
                   return (
                     <li
                       key={f.filename}
@@ -84,6 +112,8 @@ export default function FuentesClient({ sources, used }: { sources: ManifestEntr
                             <CircleCheck aria-hidden className="size-4" strokeWidth={2.5} />
                             Usamos sus cifras
                           </span>
+                        ) : checkedFile ? (
+                          <span className="rounded-full bg-near-bg px-3 py-1 text-sm font-bold text-ink">Solo para revisar</span>
                         ) : (
                           <span className="rounded-full bg-near-bg px-3 py-1 text-sm text-ink-2">Solo consulta</span>
                         )}

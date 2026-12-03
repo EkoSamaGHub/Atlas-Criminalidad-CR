@@ -68,9 +68,13 @@ export default function AnalisisPage() {
       <AnalisisClient />
 
       <p className="mt-12 max-w-[65ch] border-t border-line pt-6 text-sm text-ink-3">
-        Las respuestas se generan con Claude, de Anthropic, a partir de las cifras del OIJ y del Ministerio de Seguridad
-        Pública que publica el Observatorio de la Violencia, del Ministerio de Justicia y Paz. Su pregunta se envía a
-        Anthropic para generar la respuesta: no escriba nombres ni otros datos personales.
+        Las respuestas se generan con Claude, de Anthropic, a partir de las mismas cifras del sitio: la lista de casos
+        del OIJ, los anexos estadísticos del OIJ y del Ministerio de Seguridad Pública que publica el Observatorio de la
+        Violencia (del Ministerio de Justicia y Paz) y la población del INEC. Vea los detalles en{" "}
+        <Link href="/fuentes" className="link">
+          Fuentes de los datos
+        </Link>
+        . Su pregunta se envía a Anthropic para generar la respuesta: no escriba nombres ni otros datos personales.
       </p>
     </div>
   );

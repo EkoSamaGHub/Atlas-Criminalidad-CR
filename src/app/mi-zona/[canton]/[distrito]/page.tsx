@@ -56,6 +56,7 @@ function CrimeBlock({ place, dc, compactChart = false }: { place: string; dc: Di
   const skipped = c ? dc.series.filter((s) => s.year > lastUsed && s.doubtful).map((s) => String(s.year)) : [];
   const oddInWindow = dc.oddYears.filter((y) => dc.windowYears.includes(y));
   const asideInWindow = dc.aside.filter((a) => dc.windowYears.includes(a.year));
+  const blockInWindow = dc.blockYears.filter((y) => dc.windowYears.includes(y));
   // A rare crime's average may use 2 of the 3 years.
   const missing = c && multi ? c.years.filter((y) => !c.used.includes(y)) : [];
   const share = shareText(dc);
@@ -115,6 +116,11 @@ function CrimeBlock({ place, dc, compactChart = false }: { place: string; dc: Di
             No comparamos {place} en {info.plural}: de {yearsLabel(dc.windowYears)}, los años que usamos para comparar, no
             tiene al menos dos datos que podamos usar.
           </p>
+        ) : blockInWindow.length > 0 ? (
+          <p className="text-lg text-ink-2">
+            No comparamos {place} en {info.plural}: en {joinList(blockInWindow.map(String))}, el año que usamos para comparar,
+            los datos de su provincia no cuadran con los del resto del país.
+          </p>
         ) : (
           <p className="text-lg text-ink-2">No hay datos confiables de {info.plural} para este distrito.</p>
         )}
@@ -134,6 +140,14 @@ function CrimeBlock({ place, dc, compactChart = false }: { place: string; dc: Di
               </Note>
             ))
         )}
+        {dc.series
+          .filter((s) => dc.blockYears.includes(s.year))
+          .map((s) => (
+            <Note warn key={`block-${s.year}`}>
+              <strong className="font-bold text-ink">Dato de {s.year}:</strong> {s.reason} En el gráfico aparece como dato
+              dudoso.
+            </Note>
+          ))}
         {dc.aside.length > 0 &&
           (dc.aside.length === 1 ? (
             <Note warn>

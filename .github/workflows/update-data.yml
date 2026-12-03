@@ -38,6 +38,13 @@ jobs:
       - name: Extract PDF tables
         run: npm run extract-pdfs
 
+      # Robbery, theft and homicide are counted from the OIJ case records: adds each
+      # newly finished year and re-downloads the last one once a month. If the OIJ
+      # site is down, last week's counts stay and the rest of the update still runs.
+      - name: Update OIJ case records
+        run: python scripts/oij_casos.py --auto
+        continue-on-error: true
+
       - name: Normalise and build crimes.json
         run: npm run process
 

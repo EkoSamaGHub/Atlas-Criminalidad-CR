@@ -219,6 +219,22 @@ export function joinList(items: string[]): string {
 }
 
 /**
+ * Years without district figures, to follow "No hay datos por distrito": "de
+ * violaciones de 2017 y 2024, ni del Ministerio de Seguridad Pública de 2017,
+ * 2019, 2020 y 2025".
+ */
+export function missingYearsText(groups: { crimes: CrimeKey[]; years: number[] }[]): string {
+  const msp = (Object.keys(CRIMES) as CrimeKey[]).filter((c) => CRIMES[c].source === "MSP");
+  return groups
+    .map((g) => {
+      const allMsp = msp.length > 1 && msp.every((c) => g.crimes.includes(c)) && g.crimes.every((c) => msp.includes(c));
+      const what = allMsp ? "del Ministerio de Seguridad Pública" : `de ${joinList(g.crimes.map((c) => CRIMES[c].plural))}`;
+      return `${what} de ${joinList(g.years.map(String))}`;
+    })
+    .join(", ni ");
+}
+
+/**
  * [2022] → "2022"; [2020, 2021, 2022] → "2020 a 2022";
  * [2022, 2023, 2025] → "2022 a 2025, sin contar 2024" (never hides a gap).
  */

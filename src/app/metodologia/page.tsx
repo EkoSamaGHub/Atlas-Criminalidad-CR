@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CRIMES, PER_10K, fmtNumber, fmtPct, fmtRate, fmtTimes, joinList } from "@/lib/crimes";
-import { getSingleValueCheck } from "@/lib/facts";
-import { getTableChecks, type TableCheck } from "@/lib/pipeline";
+import { CRIMES, PER_10K, fmtNumber, fmtPct, fmtRate, fmtTimes, joinList, missingYearsText } from "@/lib/crimes";
+import { getMissingYears, getProvinceBlocks, getRankScores, getSingleValueCheck, moveWords } from "@/lib/facts";
+import { getCaseTotals, getOfficialComparison, getPipeline, getTableChecks, type TableCheck } from "@/lib/pipeline";
 import {
   ArrowDown,
   ArrowUp,
@@ -28,6 +28,7 @@ const TOC = [
   { id: "comparar", label: "Cómo comparamos con el país" },
   { id: "datos-dudosos", label: "Cómo marcamos los datos dudosos" },
   { id: "fuentes", label: "De dónde salen los datos" },
+  { id: "casos", label: "Por qué contamos los casos" },
   { id: "proceso", label: "Cómo procesamos los datos" },
   { id: "limites", label: "Lo que los datos no dicen" },
   { id: "tecnologia", label: "Con qué está hecho" },
@@ -46,7 +47,7 @@ const SOURCES = [
   {
     name: "OIJ",
     full: "Organismo de Investigación Judicial",
-    desc: "Robos, hurtos, homicidios y violaciones registrados. Una tasa por cada 10 000 habitantes para cada distrito.",
+    desc: "La lista de casos de robo, hurto y homicidio denunciados, uno por uno, con el distrito donde pasaron: con ella contamos esos tres delitos. Y sus anexos estadísticos, con una tasa por cada 10 000 habitantes para cada distrito: de ahí salen las violaciones.",
   },
   {
     name: "MSP",
@@ -56,18 +57,25 @@ const SOURCES = [
   {
     name: "INEC",
     full: "Instituto Nacional de Estadística y Censos",
-    desc: "Cuántas personas viven en cada lugar. Con esa población, el OIJ y el MSP calculan la tasa de cada distrito.",
+    desc: "Cuántas personas viven en cada distrito cada año. Con esa población calculamos las tasas de robos, hurtos y homicidios; el OIJ y el MSP la usan para las tasas de sus tablas.",
   },
 ];
+
+const OIJ_DATOS = "https://pjenlinea3.poder-judicial.go.cr/estadisticasoij/";
+const INEC = "https://inec.cr/estadisticas-fuentes/estadisticas-demograficas";
 
 const STEPS = [
   {
     title: "Descargamos",
-    desc: "Un programa revisa el sitio del Observatorio de la Violencia y descarga los anexos estadísticos, en Excel y en PDF.",
+    desc: "Un programa revisa el sitio del Observatorio de la Violencia y descarga los anexos estadísticos, en Excel y en PDF. También descarga la lista de casos del OIJ, mes por mes.",
   },
   {
     title: "Leemos los PDF",
     desc: "Otro programa saca las tablas de los PDF y prueba cada fila contra la población de su distrito, para encontrar números corridos o columnas que no corresponden.",
+  },
+  {
+    title: "Contamos los casos",
+    desc: "Para robos, hurtos y homicidios, contamos los casos de cada distrito y año en la lista del OIJ y los dividimos entre la población del INEC. Esas cifras reemplazan las de las tablas.",
   },
   {
     title: "Limpiamos",
@@ -98,7 +106,11 @@ const LIMITS = [
   },
   {
     title: "La forma de contar puede cambiar.",
-    desc: "Un delito puede clasificarse distinto de un año a otro. Compare años con cuidado.",
+    desc: "En violaciones y en los datos del MSP, la tabla de un año puede contar distinto que la de otro. Compare esos años con cuidado. Los robos, hurtos y homicidios los contamos siempre con las mismas reglas.",
+  },
+  {
+    title: "La lista de casos cambia un poco con el tiempo.",
+    desc: "El OIJ corrige su lista: un caso puede cambiar de delito o de lugar. Por eso las cifras del último año pueden moverse un poco, y el sistema vuelve a descargarlo una vez al mes.",
   },
   {
     title: "Hay años incompletos.",
@@ -108,14 +120,11 @@ const LIMITS = [
     title: "Las cifras de provincia y del país son promedios.",
     desc: "Son el promedio de sus distritos, no la tasa oficial. Pueden ser un poco distintas de las cifras que publica el OIJ para todo el país.",
   },
-  {
-    title: "Faltan datos.",
-    desc: "No hay datos de 2017, y no todos los distritos tienen datos de todos los delitos en todos los años.",
-  },
 ];
 
 const PROMISES = [
-  "No cambiamos las cifras oficiales: solo limpiamos nombres y calculamos promedios.",
+  "No cambiamos las cifras de las tablas oficiales: solo limpiamos nombres, devolvemos a su distrito los números corridos y calculamos promedios.",
+  "Los robos, hurtos y homicidios los contamos con la lista de casos del OIJ, siempre con las mismas reglas.",
   "Cada fila guarda de qué archivo salió.",
   "Los datos dudosos se marcan donde aparecen y nunca alimentan las frases principales.",
   "Solo comparamos cifras del mismo tipo y del mismo período.",
@@ -125,7 +134,7 @@ const PROMISES = [
 // From the old site footer, with versions matching package.json.
 const STACK = [
   { label: "Sitio web", items: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Lucide Icons"] },
-  { label: "Mapas y gráficos", items: ["Leaflet", "React Leaflet", "Recharts", "GeoJSON"] },
+  { label: "Mapas y gráficos", items: ["MapLibre GL", "Recharts", "GeoJSON"] },
   { label: "Inteligencia artificial", items: ["API de Claude (Anthropic)"] },
   { label: "Procesamiento de datos", items: ["Python 3", "pdfplumber", "Node.js", "XLSX", "Cheerio"] },
   { label: "Infraestructura", items: ["Vercel", "GitHub", "GitHub Actions", "Actualización automática semanal"] },
@@ -146,6 +155,41 @@ export default function MetodologiaPage() {
   const checks = getTableChecks();
   const single = getSingleValueCheck();
   const ex = single.example;
+  const aside = single.aside.example;
+  const pipe = getPipeline();
+  const cases = getCaseTotals();
+  const official = getOfficialComparison();
+  const blocks = getProvinceBlocks();
+  const rankFails = getRankScores()
+    .filter((r) => r.rho < 0.4)
+    .sort((a, b) => a.year - b.year);
+  const missing = getMissingYears();
+  const limits = [
+    ...LIMITS,
+    ...(pipe?.cases && pipe.cases.cases > 0
+      ? [
+          {
+            title: "Algunos casos no dicen dónde pasaron.",
+            desc: `En la lista del OIJ, ${fmtNumber(pipe.cases.withoutDistrict)} de ${fmtNumber(pipe.cases.cases)} casos (${fmtNumber((100 * pipe.cases.withoutDistrict) / pipe.cases.cases, 1)}%) no dicen en qué distrito pasaron. Esos no entran en las cifras por distrito.`,
+          },
+        ]
+      : []),
+    {
+      title: "Faltan datos.",
+      desc: `${missing.length ? `No hay datos por distrito ${missingYearsText(missing)}. ` : ""}Las cifras de un distrito nuevo empiezan el año en que el OIJ empezó a registrarlo por separado.`,
+    },
+  ];
+  // An official table's cases next to the case records, by crime and year.
+  const cmpCell = (crime: "robo" | "hurto" | "homicidio", year: number) => official.find((x) => x.crime === crime && x.year === year);
+  const brokenTables = official.filter((x) => x.broken);
+  /** Cases a table's rates add up to are approximate (older populations): round them. */
+  const approx = (v: number) => fmtNumber(v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10);
+  const hurtoLow = official
+    .filter((x) => x.crime === "hurto" && x.records > 0 && !x.broken)
+    .sort((a, b) => a.official / a.records - b.official / b.records)[0];
+  const homGap = official
+    .filter((x) => x.crime === "homicidio" && x.records > 0 && !x.broken)
+    .sort((a, b) => a.official / a.records - b.official / b.records)[0];
   return (
     <div className="wrap py-8 md:py-12">
       <Link
@@ -156,8 +200,8 @@ export default function MetodologiaPage() {
       </Link>
       <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Cómo calculamos las cifras</h1>
       <p className="mt-3 max-w-[65ch] text-ink-2">
-        Todo dato de este sitio viene de publicaciones oficiales. Aquí explicamos qué significa cada cifra, cómo
-        comparamos los lugares, cómo detectamos datos dudosos y qué límites tienen los datos.
+        Todo dato de este sitio viene de fuentes oficiales. Aquí explicamos qué significa cada cifra, cómo comparamos
+        los lugares, cómo detectamos datos dudosos y qué límites tienen los datos.
       </p>
 
       <div className="mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
@@ -217,14 +261,16 @@ export default function MetodologiaPage() {
 
             <h3 className={`mt-8 ${H3}`}>De dónde salen las cifras de una provincia y del país</h3>
             <p className="mt-2">
-              Las publicaciones oficiales traen la tasa de cada distrito, pero no cuántos casos ni cuántas personas hay
-              detrás de cada tasa. Por eso, la cifra de una provincia es el promedio de las tasas de sus distritos, y la
-              del país es el promedio de todos los distritos.
+              Las tablas oficiales traen la tasa de cada distrito, pero no cuántos casos ni cuántas personas hay detrás de
+              cada tasa. Por eso, la cifra de una provincia es el promedio de las tasas de sus distritos, y la del país es
+              el promedio de todos los distritos. Lo hacemos igual con robos, hurtos y homicidios, aunque de esos sí
+              sabemos los casos, para que todos los delitos se calculen de la misma forma.
             </p>
             <p className="mt-3">
-              En homicidios y violaciones, las tablas solo traen los distritos que tuvieron casos. Si un distrito aparece
-              ese año en las tablas de robos pero no en la de homicidios, es que no tuvo homicidios: cuenta como cero. Si
-              lo dejáramos fuera, el promedio saldría más del doble de alto.
+              En violaciones, las tablas solo traen los distritos que tuvieron casos. Si un distrito aparece ese año en la
+              tabla oficial (tiene una fila de robos) pero no tiene fila de violaciones, es que no tuvo violaciones: cuenta
+              como cero. Si lo dejáramos fuera, el promedio saldría más alto de lo que es. En robos, hurtos y homicidios no
+              hace falta: la lista de casos del OIJ cubre todos los distritos, y un distrito sin casos tiene cero.
             </p>
             <p className="mt-3">
               La tasa oficial del país se calcula con el total de casos y de habitantes, así que da más peso a los
@@ -328,6 +374,19 @@ export default function MetodologiaPage() {
                   también pasan por esta prueba. Como la cifra de una provincia sale de sus distritos, si la tabla de
                   distritos de un año es dudosa, la provincia también lo es.
                 </p>
+                <p className="mt-2">
+                  También miramos si los distritos de una provincia se movieron juntos. Comparamos el número de cada
+                  distrito con lo usual en ese distrito (la mediana de sus otros años), y así sabemos cuánto subió o bajó
+                  el distrito típico de cada provincia y el del resto del país. Si una provincia queda más de 2,5 veces por
+                  encima del resto, o por debajo de 0,4 veces, lo más probable es un error en su parte de la tabla. Entonces
+                  marcamos como dudosos los datos de esa provincia de ese año y no los usamos para comparar. El promedio de
+                  la provincia y el del país de ese año también quedan marcados, porque se calculan con ellos.
+                  {blocks.length === 1
+                    ? ` Pasa con los ${CRIMES[blocks[0].crime].plural} de ${blocks[0].year} en ${blocks[0].province}: su distrito típico sale ${moveWords(blocks[0].own)} que en sus otros años, y en el resto del país, ${moveWords(blocks[0].rest)}.`
+                    : blocks.length > 1
+                      ? ` Pasa con ${joinList(blocks.map((b) => `los ${CRIMES[b.crime].plural} de ${b.year} en ${b.province}`))}.`
+                      : " Hoy no pasa en ningún año."}
+                </p>
               </li>
               <li className="rounded-xl border border-line bg-surface p-5">
                 <h3 className="text-lg font-bold text-ink">3. El orden de los distritos</h3>
@@ -339,8 +398,10 @@ export default function MetodologiaPage() {
                 <p className="mt-2">
                   Para medir ese parecido usamos la correlación de rangos de Spearman: un número entre −1 y 1, donde 1
                   quiere decir el mismo orden y 0, ningún parecido. Comparamos el orden de cada año con el de la mediana
-                  de los otros años. Si da menos de 0,4, marcamos como dudosa la tabla de distritos de ese año. Esto pasa
-                  con los robos de 2024.
+                  de los otros años. Si da menos de 0,4, marcamos como dudosa la tabla de distritos de ese año.{" "}
+                  {rankFails.length
+                    ? `Pasa con ${joinList(rankFails.map((r) => `los ${CRIMES[r.crime].plural} de ${r.year}`))}.`
+                    : "Hoy ningún año da menos de 0,4."}
                 </p>
               </li>
               <li className="rounded-xl border border-line bg-surface p-5">
@@ -352,6 +413,13 @@ export default function MetodologiaPage() {
                   promedios y comparaciones. Los homicidios y las violaciones no pasan por esta prueba: en un distrito
                   pequeño, un solo caso ya mueve mucho la tasa.
                 </p>
+                {cases && (
+                  <p className="mt-2">
+                    Los robos y los hurtos los contamos caso por caso, así que sabemos cuántos casos hay detrás de cada tasa.
+                    En un distrito con poca gente, unos pocos casos más o menos mueven mucho la tasa. Por eso marcamos uno de
+                    esos números solo si una diferencia así casi nunca pasaría por casualidad.
+                  </p>
+                )}
                 {ex && (
                   <p className="mt-2">
                     Por ejemplo, en los {CRIMES[ex.crime].plural} de {ex.year}, {ex.district} ({ex.canton}) sale con una
@@ -376,33 +444,49 @@ export default function MetodologiaPage() {
                     </>
                   )}
                 </p>
-                {single.aside.n > 0 && (
+                {single.aside.n > 0 && single.aside.withRecords && (
+                  <p className="mt-2">
+                    Las violaciones salen de las tablas oficiales, donde los datos de un distrito vienen juntos en una fila.
+                    Por eso revisamos también los robos y los hurtos de esas filas, aunque ya no los mostramos. Si no cuadran
+                    con los otros años del distrito ni con la lista de casos del OIJ (y el problema no es de toda la tabla),
+                    la fila pudo leerse mal, y tampoco usamos sus{" "}
+                    {joinList(single.aside.crimes.map((c) => CRIMES[c].plural)).replace(" y ", " ni sus ")} de ese año.
+                    Así dejamos fuera <span className="num font-bold text-ink">{fmtNumber(single.aside.n)}</span> datos más.
+                    {aside && (
+                      <>
+                        {" "}
+                        Por ejemplo, en la tabla de {aside.year}, {aside.district} ({aside.canton}) tiene{" "}
+                        <span className="num font-bold text-ink">{fmtRate(aside.value)}</span> {CRIMES[aside.crime].plural}{" "}
+                        {PER_10K},{" "}
+                        {aside.otherMax === null
+                          ? "y no tiene otros años con datos"
+                          : aside.otherMax === 0
+                            ? `cuando en sus otros años con datos no tiene ${aside.crime === "violacion" ? "ninguna" : "ninguno"}`
+                            : `cuando en sus otros años con datos no pasa de ${fmtRate(aside.otherMax)}`}
+                        . En esa misma fila, sus {CRIMES[aside.because].plural} son{" "}
+                        <span className="num font-bold text-ink">{fmtRate(aside.official)}</span>,{" "}
+                        {aside.times >= 1
+                          ? `unas ${fmtTimes(aside.times)} veces lo usual (${fmtRate(aside.usual)})`
+                          : `${fmtPct(1 - aside.times)} menos que lo usual (${fmtRate(aside.usual)})`}
+                        {aside.records !== null && (
+                          <>
+                            ; en la lista de casos del OIJ son{" "}
+                            <span className="num font-bold text-ink">{fmtRate(aside.records)}</span>
+                          </>
+                        )}
+                        .
+                      </>
+                    )}
+                  </p>
+                )}
+                {single.aside.n > 0 && !single.aside.withRecords && (
                   <p className="mt-2">
                     Pero los datos de un distrito vienen juntos en la tabla oficial de cada año. Por eso, si sus{" "}
                     {joinList(single.crimes.map((c) => CRIMES[c].plural)).replace(" y ", " o sus ")} de un año no cuadran (y
                     el problema no es de toda la tabla), tampoco usamos sus{" "}
-                    {joinList(single.aside.crimes.map((c) => CRIMES[c].plural)).replace(" y ", " ni sus ")} de ese año: si la tabla tiene un error en
-                    ese distrito, esos datos también pueden tenerlo. Así dejamos fuera{" "}
+                    {joinList(single.aside.crimes.map((c) => CRIMES[c].plural)).replace(" y ", " ni sus ")} de ese año: si la
+                    tabla tiene un error en ese distrito, esos datos también pueden tenerlo. Así dejamos fuera{" "}
                     <span className="num font-bold text-ink">{fmtNumber(single.aside.n)}</span> datos más.
-                    {single.aside.example && (
-                      <>
-                        {" "}
-                        Por ejemplo, en la tabla de {single.aside.example.year}, {single.aside.example.district} (
-                        {single.aside.example.canton}) tiene{" "}
-                        <span className="num font-bold text-ink">{fmtRate(single.aside.example.value)}</span>{" "}
-                        {CRIMES[single.aside.example.crime].plural} {PER_10K},{" "}
-                        {single.aside.example.otherMax === null
-                          ? "y no tiene otros años con datos"
-                          : single.aside.example.otherMax === 0
-                            ? "cuando en sus otros años con datos no tiene ninguno"
-                            : `cuando en sus otros años con datos no pasa de ${fmtRate(single.aside.example.otherMax)}`}
-                        ; en esa misma tabla, sus {CRIMES[single.aside.example.because].plural} son{" "}
-                        {single.aside.example.times >= 1
-                          ? `unas ${fmtTimes(single.aside.example.times)} veces lo usual`
-                          : `${fmtPct(1 - single.aside.example.times)} más bajos que lo usual`}
-                        .
-                      </>
-                    )}
                   </p>
                 )}
               </li>
@@ -434,6 +518,9 @@ export default function MetodologiaPage() {
                         <li>
                           Los casos recuperados suman <span className="num font-bold text-ink">{fmtNumber(c.homicides)}</span>{" "}
                           homicidios.{c.year === 2025 ? " El OIJ informó 873 homicidios para 2025." : ""}
+                          {cases && c.year !== null && cases.byYear[c.year]
+                            ? ` En la lista de casos del OIJ, que es la que usamos, hay ${fmtNumber(cases.byYear[c.year].homicidio)}.`
+                            : ""}
                         </li>
                       )}
                     </ul>
@@ -532,6 +619,21 @@ export default function MetodologiaPage() {
               , del Ministerio de Justicia y Paz, en anexos estadísticos: en Excel de 2018 a 2022, y solo en PDF en 2016
               y de 2023 a 2025.
             </p>
+            {cases && (
+              <p className="mt-3">
+                La lista de casos del OIJ está en su{" "}
+                <a href={OIJ_DATOS} target="_blank" rel="noopener noreferrer" className="link">
+                  sitio de datos abiertos
+                  <span className="sr-only"> (abre en otra pestaña)</span>
+                </a>
+                , con licencia {cases.license}: se puede usar citando la fuente. La población de cada distrito sale de las{" "}
+                <a href={INEC} target="_blank" rel="noopener noreferrer" className="link">
+                  estimaciones y proyecciones del INEC
+                  <span className="sr-only"> (abre en otra pestaña)</span>
+                </a>{" "}
+                publicadas en 2025: la población al 30 de junio de cada año.
+              </p>
+            )}
             <dl className="mt-5 divide-y divide-line rounded-xl border border-line bg-surface">
               {SOURCES.map((s) => (
                 <div key={s.name} className="px-5 py-4">
@@ -551,6 +653,100 @@ export default function MetodologiaPage() {
               .
             </p>
           </section>
+
+          {/* 4b. Why case records */}
+          {cases && official.length > 0 && (
+            <section id="casos" aria-labelledby="casos-t" className="scroll-mt-6">
+              <h2 id="casos-t" className={H2}>
+                Por qué contamos los casos
+              </h2>
+              <p className="mt-3">
+                Las tablas oficiales no cuentan los robos, los hurtos y los homicidios igual todos los años. Si sumamos los
+                casos que hay detrás de las tasas de cada tabla y los comparamos con la lista de casos del OIJ del mismo
+                año, la diferencia cambia mucho de un año a otro.
+                {hurtoLow && (
+                  <>
+                    {" "}
+                    En los hurtos de {hurtoLow.year}, por ejemplo, la tabla suma unos{" "}
+                    <span className="num font-bold text-ink">{approx(hurtoLow.official)}</span> casos y la lista tiene{" "}
+                    <span className="num font-bold text-ink">{fmtNumber(hurtoLow.records)}</span>.
+                  </>
+                )}
+                {homGap && homGap.official / homGap.records < 0.9 && (
+                  <>
+                    {" "}
+                    En los homicidios de {homGap.year}, la tabla suma unos{" "}
+                    <span className="num font-bold text-ink">{approx(homGap.official)}</span> y la lista tiene{" "}
+                    <span className="num font-bold text-ink">{fmtNumber(homGap.records)}</span>.
+                  </>
+                )}
+              </p>
+              <p className="mt-3">
+                Con esas tablas, una subida o una bajada podía ser solo un cambio en la forma de contar. Por eso contamos
+                nosotros los casos de la lista, con las mismas reglas todos los años, y los dividimos entre la población de
+                cada distrito. Así también tenemos los años sin tabla.
+              </p>
+              <div className="relative mt-5 overflow-x-auto rounded-xl border border-line bg-surface">
+                <table className="w-full border-collapse text-right text-sm">
+                  <caption className="sr-only">
+                    Casos de todo el país por año: los que suman las tasas de cada tabla oficial, aproximados, y los de la
+                    lista de casos del OIJ
+                  </caption>
+                  <thead className="bg-sunk text-ink-2">
+                    <tr>
+                      <th scope="col" rowSpan={2} className="px-3 py-2 text-left align-bottom font-bold">
+                        Año
+                      </th>
+                      {(["robo", "hurto", "homicidio"] as const).map((c) => (
+                        <th key={c} scope="colgroup" colSpan={2} className="border-l border-line px-3 pt-2 text-center font-bold">
+                          {CRIMES[c].name}
+                        </th>
+                      ))}
+                    </tr>
+                    <tr>
+                      {(["robo", "hurto", "homicidio"] as const).flatMap((c) => [
+                        <th key={`${c}-t`} scope="col" className="border-l border-line px-3 pb-2 font-normal">
+                          Tabla
+                        </th>,
+                        <th key={`${c}-l`} scope="col" className="px-3 pb-2 font-normal">
+                          Lista
+                        </th>,
+                      ])}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cases.years.map((y) => (
+                      <tr key={y} className="border-t border-line">
+                        <th scope="row" className="num px-3 py-2 text-left font-bold text-ink">
+                          {y}
+                        </th>
+                        {(["robo", "hurto", "homicidio"] as const).flatMap((c) => {
+                          const x = cmpCell(c, y);
+                          return [
+                            <td key={`${c}-t`} className="num border-l border-line px-3 py-2 text-ink-2">
+                              {x && !x.broken ? approx(x.official) : "—"}
+                            </td>,
+                            <td key={`${c}-l`} className="num px-3 py-2 font-bold text-ink">
+                              {fmtNumber(cases.inDistricts[y][c])}
+                            </td>,
+                          ];
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-sm text-ink-3">
+                «Tabla»: los casos que suman las tasas de la tabla oficial de ese año (cada tasa por la población de su
+                distrito), redondeados porque las tablas usaron estimaciones de población anteriores. «Lista»: los casos de
+                la lista del OIJ en los distritos con población conocida. Una raya quiere decir que no hay tabla de ese delito
+                para ese año
+                {brokenTables.length > 0 &&
+                  `, o que sus números no corresponden a sus distritos (${joinList(brokenTables.map((x) => `${CRIMES[x.crime].plural} de ${x.year}`))})`}
+                .
+              </p>
+            </section>
+          )}
 
           {/* 5. Process */}
           <section id="proceso" aria-labelledby="proceso-t" className="scroll-mt-6">
@@ -589,7 +785,7 @@ export default function MetodologiaPage() {
               Lo que los datos no dicen
             </h2>
             <ul className="mt-5 space-y-4">
-              {LIMITS.map((l) => (
+              {limits.map((l) => (
                 <li key={l.title}>
                   <strong className="font-bold text-ink">{l.title}</strong> {l.desc}
                 </li>
@@ -657,6 +853,13 @@ export default function MetodologiaPage() {
                 <ExternalLink aria-hidden className="size-4" />
                 <span className="sr-only"> (abre en otra pestaña)</span>
               </a>
+              {cases && (
+                <a href={OIJ_DATOS} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                  Datos abiertos del OIJ
+                  <ExternalLink aria-hidden className="size-4" />
+                  <span className="sr-only"> (abre en otra pestaña)</span>
+                </a>
+              )}
             </div>
           </section>
         </div>

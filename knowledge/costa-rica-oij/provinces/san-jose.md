@@ -11,21 +11,21 @@ tags: province, san-jose, costa-rica
 
 | Crime Type | Count | % of Province | % of National |
 |---|---|---|---|
-| armas | 344.11 | 9.4% | 21.7% |
-| homicidio | 49.42 | 1.3% | 17.1% |
-| hurto | 396.7 | 10.8% | 19.5% |
-| narcotrafico | 1,043.84 | 28.4% | 22.5% |
-| penalizacion_violencia | 69.34 | 1.9% | 7.9% |
-| robo | 1,308.53 | 35.7% | 22.2% |
-| violacion | 25.85 | 0.7% | 11.5% |
-| violencia_domestica | 431.44 | 11.8% | 35.4% |
+| armas | 129.65 | 4.6% | 31.8% |
+| homicidio | 9.67 | 0.3% | 11.7% |
+| hurto | 504.19 | 17.8% | 21.0% |
+| narcotrafico | 1,163.99 | 41.0% | 21.1% |
+| penalizacion_violencia | 288.88 | 10.2% | 25.8% |
+| robo | 637.53 | 22.5% | 17.6% |
+| violacion | 15.34 | 0.5% | 12.4% |
+| violencia_domestica | 86.84 | 3.1% | 8.5% |
 
-**Total**: 3,669.23 crimes
+**Total**: 2,836.09 crimes
 
 ## Top 3 Crime Types
-- **robo**: 1,308.53 (35.7%)
-- **narcotrafico**: 1,043.84 (28.4%)
-- **violencia_domestica**: 431.44 (11.8%)
+- **narcotrafico**: 1,163.99 (41.0%)
+- **robo**: 637.53 (22.5%)
+- **hurto**: 504.19 (17.8%)
 
 ## Geographic/Contextual Notes
 See parent dataset [[index]] for national context and trend analysis.

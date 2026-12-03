@@ -138,7 +138,10 @@ function over(
 }
 
 export function nationalCell(data: ZoneMapData, crime: CrimeKey, period: Period): Cell {
-  return over(data, crime, period, (i) => ({ value: data.national[crime]?.[i] ?? null, doubt: data.doubt[crime]?.[i] ?? null }));
+  return over(data, crime, period, (i) => ({
+    value: data.national[crime]?.[i] ?? null,
+    doubt: data.doubt[crime]?.[i] ?? data.nationalDoubt?.[crime]?.[i] ?? null,
+  }));
 }
 
 export function provinceCell(data: ZoneMapData, crime: CrimeKey, period: Period, pcode: number | string): Cell {

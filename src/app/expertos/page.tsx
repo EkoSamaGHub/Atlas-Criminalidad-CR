@@ -11,10 +11,10 @@ export const metadata: Metadata = {
 };
 
 const TOOLS = [
-  { href: "/viaje-de-los-datos", title: "El viaje de los datos", text: "Cómo llegan las cifras de los informes al sitio, paso a paso y con dibujos." },
+  { href: "/viaje-de-los-datos", title: "El viaje de los datos", text: "Cómo llegan las cifras de las fuentes oficiales al sitio, paso a paso y con dibujos." },
   { href: "/datos", title: "Explorador de datos", text: "Todas las cifras en una tabla que puede filtrar y ordenar." },
   { href: "/pdfs", title: "Datos leídos de los PDF", text: "Lo que extrajimos de cada informe oficial, fila por fila." },
-  { href: "/fuentes", title: "Fuentes", text: "Los documentos del OIJ y del MSP que usamos, con sus enlaces." },
+  { href: "/fuentes", title: "Fuentes", text: "La lista de casos del OIJ, los documentos del OIJ y del MSP, y la población del INEC, con sus enlaces." },
   { href: "/metodologia", title: "Metodología", text: "Cómo calculamos tasas, promedios y comparaciones, y con qué está hecho el sitio." },
   { href: "/analisis", title: "Preguntas con inteligencia artificial", text: "Haga preguntas sobre los datos y reciba respuestas con cifras." },
 ];

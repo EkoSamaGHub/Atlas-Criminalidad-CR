@@ -11,21 +11,21 @@ tags: province, puntarenas, costa-rica
 
 | Crime Type | Count | % of Province | % of National |
 |---|---|---|---|
-| armas | 265.39 | 9.5% | 16.8% |
-| homicidio | 48.32 | 1.7% | 16.7% |
-| hurto | 434.83 | 15.5% | 21.4% |
-| narcotrafico | 651.07 | 23.2% | 14.1% |
-| penalizacion_violencia | 238.68 | 8.5% | 27.2% |
-| robo | 919.5 | 32.8% | 15.6% |
-| violacion | 34.9 | 1.2% | 15.6% |
-| violencia_domestica | 208.62 | 7.4% | 17.1% |
+| armas | 62.39 | 2.4% | 15.3% |
+| homicidio | 13.67 | 0.5% | 16.5% |
+| hurto | 559.96 | 21.8% | 23.3% |
+| narcotrafico | 806.82 | 31.5% | 14.6% |
+| penalizacion_violencia | 226.74 | 8.8% | 20.3% |
+| robo | 607.23 | 23.7% | 16.8% |
+| violacion | 20.59 | 0.8% | 16.6% |
+| violencia_domestica | 267.33 | 10.4% | 26.1% |
 
-**Total**: 2,801.31 crimes
+**Total**: 2,564.73 crimes
 
 ## Top 3 Crime Types
-- **robo**: 919.5 (32.8%)
-- **narcotrafico**: 651.07 (23.2%)
-- **hurto**: 434.83 (15.5%)
+- **narcotrafico**: 806.82 (31.5%)
+- **robo**: 607.23 (23.7%)
+- **hurto**: 559.96 (21.8%)
 
 ## Geographic/Contextual Notes
 See parent dataset [[index]] for national context and trend analysis.

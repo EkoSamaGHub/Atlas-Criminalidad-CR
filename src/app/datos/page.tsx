@@ -8,7 +8,7 @@ import DataExplorer, { type DoubtKeys } from "./DataExplorer";
 export const metadata: Metadata = {
   title: "Explorador de datos",
   description:
-    "Todas las cifras que usa el sitio, fila por fila, tal como vienen de los informes oficiales. Filtre, busque y descargue los datos en CSV.",
+    "Todas las cifras que usa el sitio, fila por fila, con el archivo del que sale cada una. Filtre, busque y descargue los datos en CSV.",
 };
 
 function fmtDate(iso: string | null): string | null {
@@ -34,11 +34,10 @@ export default function DatosPage() {
 
   // The same automatic checks the rest of the site uses, passed down as plain
   // keys so the table can mark each doubtful row where it appears.
-  const doubt: DoubtKeys = { nat: [], prov: [], dist: [], rows: getOddRecordKeys() };
+  const doubt: DoubtKeys = { nat: [], dist: [], rows: getOddRecordKeys() };
   for (const f of getQualityFlags()) {
     const k = `${f.crime}|${f.year}`;
     if (f.level === "país") doubt.nat.push(k);
-    else if (f.level === "provincia" && f.place) doubt.prov.push(`${k}|${f.place}`);
     else if (f.level === "distritos") doubt.dist.push(k);
   }
 
@@ -52,9 +51,9 @@ export default function DatosPage() {
       </Link>
       <h1 className="mt-2 text-3xl font-bold text-ink md:text-4xl">Explorador de datos</h1>
       <p className="mt-3 max-w-[65ch] text-ink-2">
-        Todas las cifras que usa el sitio, fila por fila, tal como vienen de los informes oficiales. Puede filtrarlas,
-        buscar un lugar y descargar lo que ve en un archivo CSV, que se abre en hojas de cálculo como Excel o Google
-        Sheets.
+        Todas las cifras que usa el sitio, fila por fila: las de las tablas oficiales, tal como vienen, y las que contamos
+        con la lista de casos del OIJ. Puede filtrarlas, buscar un lugar y descargar lo que ve en un archivo CSV, que se
+        abre en hojas de cálculo como Excel o Google Sheets.
       </p>
       <p className="mt-4 flex max-w-[65ch] items-start gap-2.5 rounded-xl bg-warn-bg px-4 py-3 text-warn-ink">
         <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -71,9 +70,11 @@ export default function DatosPage() {
 
       <div className="mt-12 max-w-[65ch] space-y-3 border-t border-line pt-6 text-sm text-ink-2">
         <p>
-          Los datos son del OIJ y del Ministerio de Seguridad Pública, publicados por el Observatorio de la Violencia
-          del Ministerio de Justicia y Paz. La columna «Unidad» dice si cada cifra es una tasa por cada 10&nbsp;000
-          habitantes o un conteo de casos.{" "}
+          Los robos, hurtos y homicidios los contamos con la lista de casos del OIJ y la población del INEC: su archivo de
+          origen es «oij_casos_por_distrito.json», y en el CSV las columnas «cases» y «population» dicen cuántos casos y
+          cuántas personas hay detrás de cada tasa. Las demás cifras son del OIJ y del Ministerio de Seguridad Pública,
+          publicadas por el Observatorio de la Violencia del Ministerio de Justicia y Paz. La columna «Unidad» dice si cada
+          cifra es una tasa por cada 10&nbsp;000 habitantes o un conteo de casos.{" "}
           <Link href="/metodologia#tasa" className="link">
             Qué es una tasa
           </Link>

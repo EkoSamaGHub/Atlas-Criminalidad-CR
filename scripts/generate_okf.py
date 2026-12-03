@@ -59,16 +59,19 @@ def generate_index(data: Dict, output_dir: Path):
     provinces = list(data.get("provinces", {}).keys())
     crime_types = list(data.get("provinces", {}).get(provinces[0] if provinces else "", {}).keys())
 
+    trend_years = sorted(int(y) for y in data.get("yearTrend", {}))
+    years_label = f"{trend_years[0]}–{trend_years[-1]}" if trend_years else "n/a"
+
     body = f"""# Costa Rican Crime Statistics (OIJ & MSP)
 
-Official crime and police-apprehension incidence rates (per 10,000 inhabitants) from Costa Rica's OIJ and Ministerio de Seguridad Pública (MSP), aggregated across all seven provinces.
+Crime and police-apprehension incidence rates (per 10,000 inhabitants) for Costa Rica, across all seven provinces. Robbery, theft and homicide are counted from the OIJ open-data case records (CC BY 4.0) and divided by INEC district populations, the same way every year; rape and the Ministerio de Seguridad Pública (MSP) figures come from the official OIJ and MSP statistical annexes.
 
 ## Data Coverage
-- **Time period**: 2016, 2018–2025
+- **Time period**: {years_label}
 - **Metric**: Incidence rate per 10,000 inhabitants (`rate_per_10k`)
 - **Geographic scope**: {len(provinces)} provinces
 - **Crime categories**: {len(crime_types)} major types
-- **Source documents**: {source_files} official OIJ/MSP statistical annexes
+- **Sources**: {source_files} files: the OIJ case records and official OIJ/MSP statistical annexes
 - **Total records**: {total_records:,}
 - **Generated**: {generated_at}
 
@@ -80,7 +83,7 @@ Official crime and police-apprehension incidence rates (per 10,000 inhabitants) 
 
 ## Key Datasets
 - [[dataset-overview]]: Aggregated provincial/temporal breakdown
-- [[methodology-notes]]: Unit & source coverage notes (2016–2025)
+- [[methodology-notes]]: Unit & source coverage notes ({years_label})
 """
 
     write_markdown(
@@ -89,9 +92,9 @@ Official crime and police-apprehension incidence rates (per 10,000 inhabitants) 
         {
             "type": "dataset",
             "title": "Costa Rican Crime Statistics (OIJ & MSP)",
-            "description": "Official OIJ/MSP crime incidence rates (per 10k inhabitants) by province and crime type",
-            "source_org": "OIJ & MSP (Observatorio de la Violencia, MJP Costa Rica)",
-            "coverage": "2016, 2018–2025 (rate_per_10k)",
+            "description": "Costa Rican crime incidence rates (per 10k inhabitants) by province and crime type, from OIJ case records and OIJ/MSP annexes",
+            "source_org": "OIJ (open-data case records and annexes), MSP (Observatorio de la Violencia, MJP Costa Rica), INEC (population)",
+            "coverage": f"{years_label} (rate_per_10k)",
             "total_records": total_records,
             "last_updated": generated_at,
             "tags": "costa-rica, crime, public-safety, c0003, oij-atlas",
@@ -192,8 +195,8 @@ Crime category incidence rate tracking (`rate_per_10k`, sum of provincial annual
 
 ## Analysis Notes
 
-- Values represent incidence rates per 10,000 inhabitants (`rate_per_10k`) from OIJ and MSP statistical annexes.
-- See [[methodology-notes]] for source coverage across 2016 and 2018–2025.
+- Values represent incidence rates per 10,000 inhabitants (`rate_per_10k`): robbery, theft and homicide counted from the OIJ case records with INEC populations; the other crimes from the OIJ and MSP statistical annexes.
+- See [[methodology-notes]] for source coverage by year.
 """
 
         write_markdown(
@@ -222,7 +225,7 @@ def generate_trend_analysis(data: Dict, output_dir: Path):
 
     body = f"""# Methodology & Multi-Year Coverage Notes (2016–2025)
 
-All records in the rebuilt dataset are normalized to **incidence rates per 10,000 inhabitants** (`rate_per_10k`), extracted from official OIJ and MSP statistical annexes published by the Observatorio de la Violencia (MJP Costa Rica).
+All records in the rebuilt dataset are normalized to **incidence rates per 10,000 inhabitants** (`rate_per_10k`). Robbery, theft and homicide are counted case by case from the OIJ open-data case records (Estadísticas Policiales, CC BY 4.0) and divided by INEC district populations (estimates and projections, 2025 edition), the same way every year; the official tables changed what they count from year to year and miss some years. Rape and the MSP figures are extracted from the official OIJ and MSP statistical annexes published by the Observatorio de la Violencia (MJP Costa Rica).
 
 ## Clean Multi-Year Summary (Sum of Provincial Annual Rates /10k)
 
@@ -236,6 +239,7 @@ All records in the rebuilt dataset are normalized to **incidence rates per 10,00
 2. **Central canton disambiguation**: Central cantons sharing names with provinces (`San José`, `Alajuela`, `Cartago`, `Heredia`, `Puntarenas`, `Limón`) are preserved at canton/district level rather than collapsed into province totals.
 3. **Spanish decimal precision**: PDF comma-decimal rates (e.g. `1262,14`, `0,4`) are preserved as floats instead of rounded or stripped into integers.
 4. **2016 & 2023–2025 PDF annexes**: Extracted directly from official OIJ and MSP Atlas PDFs with 7/7 province coverage.
+5. **Robbery, theft and homicide from the OIJ case records**: these replace the annex figures for those crimes (`source` = `oij_casos_por_distrito.json`; each row carries `cases` and `population`). Districts the OIJ lists on their own only from a given year are counted together with the district their cases were filed under before it.
 """
 
     write_markdown(

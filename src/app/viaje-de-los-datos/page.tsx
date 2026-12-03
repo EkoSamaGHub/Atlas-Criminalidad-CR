@@ -3,18 +3,18 @@ import Link from "next/link";
 import { ArrowRight, TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getDistrictProfile, getRankPicture, getRankScores, getSpellingExamples } from "@/lib/facts";
-import { getPipeline, getRowExample } from "@/lib/pipeline";
-import { CRIMES, PER_10K, fmtNumber, fmtRate } from "@/lib/crimes";
+import { getCaseExample, getOfficialComparison, getPipeline, getRowExample } from "@/lib/pipeline";
+import { CRIMES, PER_10K, fmtNumber, fmtRate, joinList } from "@/lib/crimes";
 import DataNetwork, { NetworkTable, type NetEdge, type NetNode } from "./DataNetwork";
 import { FileWaffle, MergeNames, RankPanels, SumNeuron } from "./visuals";
 
 export const metadata: Metadata = {
   title: "El viaje de los datos",
   description:
-    "Cómo llegan las cifras desde los informes oficiales hasta este sitio: se descargan, se leen, se limpian, se ordenan, se revisan y se publican.",
+    "Cómo llegan las cifras desde las fuentes oficiales hasta este sitio: se descargan, se leen, se cuentan, se ordenan, se revisan y se publican.",
 };
 
-const LAYERS = ["Descargar", "Leer", "Limpiar", "Ordenar", "Revisar", "Publicar"];
+const LAYERS = ["Descargar", "Leer", "Contar y limpiar", "Ordenar", "Revisar", "Publicar"];
 
 function n(v: number) {
   return <span className="num font-bold text-ink">{fmtNumber(v)}</span>;
@@ -78,41 +78,55 @@ export default function ViajePage() {
   }
 
   const u = p.usage;
+  const c = p.cases;
   const trusted = u.used - u.doubtful;
   const unused = u.unmatched + u.repeated + u.unreadable;
-  const pdfDups = Math.max(0, p.pdf.rows - p.pdf.kept);
-  const excelDups = Math.max(0, p.excel.rows - p.excel.kept);
+  const pdfDups = Math.max(0, p.pdf.rows - p.pdf.replaced - p.pdf.kept);
+  const excelDups = Math.max(0, p.excel.rows - p.excel.replaced - p.excel.kept);
+  const caseDups = c ? Math.max(0, c.rows - c.kept) : 0;
   const noTables = p.pdf.files - p.pdf.withTables;
   const updated = p.checkedAt
     ? new Date(p.checkedAt).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Costa_Rica" })
     : null;
 
   const nodes: NetNode[] = [
-    { id: "pdf", layer: 0, y: 170, value: p.pdf.rows, title: `${fmtNumber(p.pdf.files)} PDF`, sub: "atlas e informes" },
-    { id: "excel", layer: 0, y: 380, value: p.excel.rows, title: `${fmtNumber(p.excel.files)} Excel`, sub: "anexos estadísticos" },
-    { id: "pdfRows", layer: 1, y: 130, value: p.pdf.rows, title: `${fmtNumber(p.pdf.rows)} filas`, sub: `de ${fmtNumber(p.pdf.withTables)} PDF con tablas` },
-    { id: "noTables", layer: 1, y: 275, value: 0, kind: "dead", title: `${fmtNumber(noTables)} PDF`, sub: "sin tabla por distrito" },
-    { id: "excelRows", layer: 1, y: 420, value: p.excel.rows, title: `${fmtNumber(p.excel.rows)} filas`, sub: "de los Excel" },
-    { id: "dups", layer: 2, y: 110, value: p.duplicates, kind: "dead", title: `${fmtNumber(p.duplicates)} filas`, sub: "repetidas, se quitan" },
-    { id: "unique", layer: 2, y: 320, value: p.unique, title: `${fmtNumber(p.unique)} filas`, sub: "sin repetir" },
+    { id: "pdf", layer: 0, y: 130, value: p.pdf.rows, title: `${fmtNumber(p.pdf.files)} PDF`, sub: "atlas e informes" },
+    { id: "excel", layer: 0, y: 300, value: p.excel.rows, title: `${fmtNumber(p.excel.files)} Excel`, sub: "anexos estadísticos" },
+    { id: "pdfRows", layer: 1, y: 105, value: p.pdf.rows, title: `${fmtNumber(p.pdf.rows)} filas`, sub: `de ${fmtNumber(p.pdf.withTables)} PDF con tablas` },
+    { id: "noTables", layer: 1, y: 215, value: 0, kind: "dead", title: `${fmtNumber(noTables)} PDF`, sub: "sin tabla por distrito" },
+    { id: "excelRows", layer: 1, y: 330, value: p.excel.rows, title: `${fmtNumber(p.excel.rows)} filas`, sub: "de los Excel" },
+    { id: "dups", layer: 2, y: c ? 220 : 110, value: p.duplicates, kind: "dead", title: `${fmtNumber(p.duplicates)} filas`, sub: "repetidas, se quitan" },
+    { id: "unique", layer: 2, y: c ? 390 : 320, value: p.unique, title: `${fmtNumber(p.unique)} filas`, sub: "sin repetir" },
     { id: "used", layer: 3, y: 200, value: u.used, title: `${fmtNumber(u.used)} filas`, sub: "año completo, por distrito" },
-    { id: "unused", layer: 3, y: 355, value: unused, kind: "dead", title: `${fmtNumber(unused)} filas`, sub: "sin distrito reconocido" },
-    { id: "half", layer: 3, y: 465, value: u.halfYear, title: `${fmtNumber(u.halfYear)} filas`, sub: "de medio año" },
-    { id: "trusted", layer: 4, y: 150, value: trusted, title: `${fmtNumber(trusted)} filas`, sub: "pasan las revisiones" },
-    { id: "doubtful", layer: 4, y: 330, value: u.doubtful, kind: "warn", title: `${fmtNumber(u.doubtful)} filas`, sub: "dudosas, se marcan" },
-    { id: "sentences", layer: 5, y: 110, value: trusted, kind: "out", title: "Frases", sub: "y comparaciones", note: "Nunca con datos dudosos" },
-    { id: "charts", layer: 5, y: 275, value: u.used, kind: "out", title: "Gráficos y mapas", sub: "lo dudoso, marcado" },
-    { id: "explorer", layer: 5, y: 440, value: p.unique, kind: "out", title: "Explorador", sub: "todas las filas, en CSV" },
+    { id: "unused", layer: 3, y: 360, value: unused, kind: "dead", title: `${fmtNumber(unused)} filas`, sub: "sin distrito reconocido" },
+    { id: "half", layer: 3, y: 490, value: u.halfYear, title: `${fmtNumber(u.halfYear)} filas`, sub: "de medio año" },
+    { id: "trusted", layer: 4, y: 160, value: trusted, title: `${fmtNumber(trusted)} filas`, sub: "pasan las revisiones" },
+    { id: "doubtful", layer: 4, y: 350, value: u.doubtful, kind: "warn", title: `${fmtNumber(u.doubtful)} filas`, sub: "dudosas, se marcan" },
+    { id: "sentences", layer: 5, y: 120, value: trusted, kind: "out", title: "Frases", sub: "y comparaciones", note: "Nunca con datos dudosos" },
+    { id: "charts", layer: 5, y: 290, value: u.used, kind: "out", title: "Gráficos y mapas", sub: "lo dudoso, marcado" },
+    { id: "explorer", layer: 5, y: 465, value: p.unique, kind: "out", title: "Explorador", sub: "todas las filas, en CSV" },
+    ...(c
+      ? ([
+          { id: "cases", layer: 0, y: 470, value: c.rows, title: "Lista de casos", sub: "del OIJ, datos abiertos" },
+          { id: "caseRows", layer: 1, y: 470, value: c.rows, title: `${fmtNumber(c.rows)} filas`, sub: "contadas de los casos" },
+          { id: "replaced", layer: 2, y: 95, value: p.replaced, kind: "dead", title: `${fmtNumber(p.replaced)} filas`, sub: "las reemplazan los casos" },
+        ] satisfies NetNode[])
+      : []),
   ];
 
   const edges: NetEdge[] = [
     { from: "pdf", to: "pdfRows", rows: p.pdf.rows },
     { from: "pdf", to: "noTables", rows: 0, kind: "dead" },
     { from: "excel", to: "excelRows", rows: p.excel.rows },
+    ...(c ? [{ from: "cases", to: "caseRows", rows: c.rows }] : []),
+    ...(c && p.pdf.replaced > 0 ? [{ from: "pdfRows", to: "replaced", rows: p.pdf.replaced, kind: "dead" as const }] : []),
+    ...(c && p.excel.replaced > 0 ? [{ from: "excelRows", to: "replaced", rows: p.excel.replaced, kind: "dead" as const }] : []),
     { from: "pdfRows", to: "dups", rows: pdfDups, kind: "dead" },
     ...(excelDups > 0 ? [{ from: "excelRows", to: "dups", rows: excelDups, kind: "dead" as const }] : []),
+    ...(caseDups > 0 ? [{ from: "caseRows", to: "dups", rows: caseDups, kind: "dead" as const }] : []),
     { from: "pdfRows", to: "unique", rows: p.pdf.kept },
     { from: "excelRows", to: "unique", rows: p.excel.kept },
+    ...(c ? [{ from: "caseRows", to: "unique", rows: c.kept }] : []),
     { from: "unique", to: "used", rows: u.used },
     { from: "unique", to: "unused", rows: unused, kind: "dead" },
     { from: "unique", to: "half", rows: u.halfYear },
@@ -127,16 +141,25 @@ export default function ViajePage() {
     { from: "unused", to: "explorer", rows: unused, kind: "dead" },
   ];
 
-  // One row followed all the way: its line in the official table, then its sentence on the site.
+  // One row of an official table, as the import reads it.
   const example = getRowExample();
-  const robo = example?.sums.find((s) => s.crime === "robo");
-  const hurto = example?.sums.find((s) => s.crime === "hurto");
-  const profile = example ? getDistrictProfile("san-jose", "pavas") : null;
-  const roboCmp = profile?.crimes.find((c) => c.crime === "robo")?.comparison;
+  // One district counted from the case records, followed all the way to its sentence on the site.
+  const counted = c ? getCaseExample() : null;
+  const roboSum = counted?.sums.find((s) => s.crime === "robo");
+  const hurtoSum = counted?.sums.find((s) => s.crime === "hurto");
+  const profile = counted ? getDistrictProfile("san-jose", "pavas") : null;
+  const roboCmp = profile?.crimes.find((x) => x.crime === "robo")?.comparison;
   const sentence =
-    roboCmp && example && roboCmp.years.length === 1 && roboCmp.years[0] === example.year && roboCmp.verdict.key !== "none"
-      ? `En ${example.year} hubo ${fmtRate(roboCmp.value)} ${CRIMES.robo.plural} ${PER_10K}. En un distrito típico del país hubo ${fmtRate(roboCmp.typical)}: aquí hay ${roboCmp.verdict.diff}.`
+    roboCmp && counted && roboCmp.years.length === 1 && roboCmp.years[0] === counted.year && roboCmp.verdict.key !== "none"
+      ? `En ${counted.year} hubo ${fmtRate(roboCmp.value)} ${CRIMES.robo.plural} ${PER_10K}. En un distrito típico del país hubo ${fmtRate(roboCmp.typical)}: aquí hay ${roboCmp.verdict.diff}.`
       : null;
+  // The year an official table and the case records differ the most, for theft,
+  // and the years of the case records with no official robbery table.
+  const official = getOfficialComparison();
+  const gap = official
+    .filter((x) => x.crime === "hurto" && x.records > 0 && !x.broken)
+    .sort((a, b) => a.official / a.records - b.official / b.records)[0];
+  const noTable = c ? c.years.filter((y) => !official.some((x) => x.crime === "robo" && x.year === y)) : [];
 
   const spelling = getSpellingExamples(1)[0];
 
@@ -152,7 +175,7 @@ export default function ViajePage() {
       <PageHeader
         crumbs={[{ href: "/expertos", label: "Para expertos" }, { label: "El viaje de los datos" }]}
         title="El viaje de los datos"
-        sub="Así llegan las cifras desde los informes oficiales hasta este sitio, paso a paso."
+        sub="Así llegan las cifras desde las fuentes oficiales hasta este sitio, paso a paso."
       />
 
       <section className="wrap py-10 md:py-14" aria-labelledby="recorrido">
@@ -169,8 +192,8 @@ export default function ViajePage() {
             layers={LAYERS}
             nodes={nodes}
             edges={edges}
-            title="Recorrido de los datos, de los informes oficiales al sitio"
-            desc={`Se revisan ${p.pdf.files + p.excel.files} archivos. ${p.pdf.withTables} PDF y ${p.excel.files} Excel traen tablas por distrito: ${fmtNumber(p.extracted)} filas. Se quitan ${fmtNumber(p.duplicates)} repetidas. De ${fmtNumber(p.unique)} filas, ${fmtNumber(u.used)} son de año completo con un distrito reconocido, ${fmtNumber(u.halfYear)} son de medio año y ${fmtNumber(unused)} no tienen un distrito reconocido. De las ${fmtNumber(u.used)}, ${fmtNumber(trusted)} pasan las revisiones y ${fmtNumber(u.doubtful)} quedan marcadas como dudosas. Las frases solo usan filas confiables.`}
+            title="Recorrido de los datos, de las fuentes oficiales al sitio"
+            desc={`Se revisan ${p.pdf.files + p.excel.files} archivos. ${p.pdf.withTables} PDF y ${p.excel.files} Excel traen tablas por distrito: ${fmtNumber(p.extracted)} filas.${c ? ` De la lista de casos del OIJ se cuentan ${fmtNumber(c.rows)} filas de robos, hurtos y homicidios, que reemplazan las ${fmtNumber(p.replaced)} filas de esos delitos en las tablas.` : ""} Se quitan ${fmtNumber(p.duplicates)} repetidas. De ${fmtNumber(p.unique)} filas, ${fmtNumber(u.used)} son de año completo con un distrito reconocido, ${fmtNumber(u.halfYear)} son de medio año y ${fmtNumber(unused)} no tienen un distrito reconocido. De las ${fmtNumber(u.used)}, ${fmtNumber(trusted)} pasan las revisiones y ${fmtNumber(u.doubtful)} quedan marcadas como dudosas. Las frases solo usan filas confiables.`}
           />
         </div>
         <p className="mt-2 text-sm text-ink-3 lg:hidden">Deslice el dibujo hacia los lados para ver los seis pasos.</p>
@@ -205,7 +228,7 @@ export default function ViajePage() {
         <Step
           index={1}
           id="descargar"
-          title="Se descargan los informes"
+          title="Se descargan los datos"
           visual={
             <FileWaffle
               groups={[
@@ -229,6 +252,13 @@ export default function ViajePage() {
             La mayoría de los PDF son informes para leer, perfiles o infografías. Son útiles, pero no traen una tabla con cada
             distrito, así que de ellos no sale ninguna fila.
           </p>
+          {c && (
+            <p>
+              Además, el programa descarga del sitio de datos abiertos del OIJ la lista de casos de robo, hurto y homicidio
+              denunciados, mes por mes, de {c.years[0]} a {c.years[c.years.length - 1]}: {n(c.cases)} casos. Y del INEC
+              (Instituto Nacional de Estadística y Censos) toma cuántas personas viven en cada distrito cada año.
+            </p>
+          )}
         </Step>
 
         <Step
@@ -248,9 +278,9 @@ export default function ViajePage() {
                         <th scope="col" className="px-3 py-2 font-bold">
                           Distrito
                         </th>
-                        {example.cells.map((c) => (
-                          <th key={c.label} scope="col" className="px-3 py-2 align-bottom font-bold">
-                            {c.label}
+                        {example.cells.map((cell) => (
+                          <th key={cell.label} scope="col" className="px-3 py-2 align-bottom font-bold">
+                            {cell.label}
                           </th>
                         ))}
                       </tr>
@@ -260,9 +290,9 @@ export default function ViajePage() {
                         <th scope="row" className="px-3 py-2.5 font-bold text-ink">
                           {example.district}
                         </th>
-                        {example.cells.map((c) => (
-                          <td key={c.label} className="num px-3 py-2.5 text-ink">
-                            {fmtNumber(c.value, 2)}
+                        {example.cells.map((cell) => (
+                          <td key={cell.label} className="num px-3 py-2.5 text-ink">
+                            {fmtNumber(cell.value, 2)}
                           </td>
                         ))}
                       </tr>
@@ -281,6 +311,13 @@ export default function ViajePage() {
             De los Excel salen {n(p.excel.rows)} filas y de los PDF, {n(p.pdf.rows)}. Cada fila es un dato: un distrito, un año,
             un delito y su tasa.
           </p>
+          {c && (
+            <p>
+              De estas tablas salen las violaciones y los datos del Ministerio de Seguridad Pública. Los robos, hurtos y
+              homicidios, en cambio, los contamos nosotros con la lista de casos (paso 3). Esas columnas de las tablas ya no
+              se muestran; las de robos y hurtos solo sirven para revisar cada tabla.
+            </p>
+          )}
           <Warn>
             Este es el paso más delicado. Si una columna se corre, un número queda en el delito equivocado. Si las filas se
             mezclan, queda en el distrito equivocado. Y a veces el error ya viene en la tabla oficial. Por eso existe el paso 5.
@@ -289,35 +326,72 @@ export default function ViajePage() {
 
         <Step
           index={3}
-          id="limpiar"
-          title="Se limpian y se juntan"
+          id="contar"
+          title="Se cuentan los casos y se limpian"
           visual={
-            robo &&
-            hurto &&
-            example && (
-              <div className="space-y-6">
-                <SumNeuron parts={robo.parts} total={robo.total} result={`Robos en ${example.district}`} />
-                <SumNeuron parts={hurto.parts} total={hurto.total} result={`Hurtos en ${example.district}`} />
-              </div>
+            counted &&
+            roboSum &&
+            hurtoSum && (
+              <figure className="space-y-6">
+                <figcaption className="text-sm text-ink-2">
+                  Casos de {counted.district} ({counted.canton}) en {counted.year}, en la lista del OIJ.
+                </figcaption>
+                <SumNeuron parts={roboSum.parts} total={roboSum.total} result={`Robos en ${counted.district}`} digits={0} />
+                <SumNeuron parts={hurtoSum.parts} total={hurtoSum.total} result={`Hurtos en ${counted.district}`} digits={0} />
+                <p className="num rounded-lg bg-sunk px-4 py-3 font-bold text-ink">
+                  {fmtNumber(roboSum.total)} robos ÷ {fmtNumber(counted.population)} habitantes × 10&nbsp;000 ={" "}
+                  {fmtNumber(roboSum.rate, 2)} robos {PER_10K}
+                </p>
+              </figure>
             )
           }
         >
-          <p>
-            Si el mismo dato aparece en dos archivos, por ejemplo en un atlas y en su anexo, se guarda una sola vez. Así se
-            quitaron {n(p.duplicates)} filas repetidas.
-          </p>
-          <p>
-            Las tablas oficiales separan tipos de robo que este sitio cuenta juntos. El programa suma esas columnas, igual que
-            una neurona artificial suma lo que le llega:
-          </p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <span className="font-bold text-ink">Robos:</span> asalto, robo y robo de vehículo.
-            </li>
-            <li>
-              <span className="font-bold text-ink">Hurtos:</span> hurto y tacha de vehículo (robar cosas de un carro).
-            </li>
-          </ul>
+          {c ? (
+            <>
+              <p>
+                Para robos, hurtos y homicidios no usamos las tasas de las tablas oficiales. De un año a otro, esas tablas
+                cambiaron lo que cuentan como robo o como hurto, y eso movía las cifras aunque la realidad no cambiara.
+                {gap && (
+                  <>
+                    {" "}
+                    Por ejemplo, los hurtos de la tabla de {gap.year} suman unos {n(Math.round(gap.official / 100) * 100)}{" "}
+                    casos en todo el país, y la lista de casos del OIJ de ese año tiene {n(gap.records)}.
+                  </>
+                )}
+                {noTable.length > 0 && <> Además, de {joinList(noTable.map(String))} no encontramos una tabla oficial por distrito.</>}
+              </p>
+              <p>
+                Por eso contamos los casos de la lista, con las mismas reglas todos los años. El programa junta los tipos de
+                caso que este sitio cuenta como un solo delito, igual que una neurona artificial suma lo que le llega:
+              </p>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>
+                  <span className="font-bold text-ink">Robos:</span> asalto, robo y robo de vehículo.
+                </li>
+                <li>
+                  <span className="font-bold text-ink">Hurtos:</span> hurto y tacha de vehículo (robar cosas de un carro).
+                </li>
+                <li>
+                  <span className="font-bold text-ink">Homicidios:</span> homicidio.
+                </li>
+              </ul>
+              <p>
+                Después divide entre la población del distrito y multiplica por 10&nbsp;000. Así salen {n(c.rows)} filas: una
+                por distrito, año y delito. Los {n(c.withoutDistrict)} casos que no dicen en qué distrito pasaron no entran en
+                ningún distrito.
+              </p>
+              <p>
+                Si el mismo dato aparece en dos archivos, por ejemplo en un atlas y en su anexo, se guarda una sola vez. Así se
+                quitaron {n(p.duplicates)} filas repetidas. Y las {n(p.replaced)} filas de robos, hurtos y homicidios de las
+                tablas se apartan, porque las reemplazan los casos contados.
+              </p>
+            </>
+          ) : (
+            <p>
+              Si el mismo dato aparece en dos archivos, por ejemplo en un atlas y en su anexo, se guarda una sola vez. Así se
+              quitaron {n(p.duplicates)} filas repetidas.
+            </p>
+          )}
         </Step>
 
         <Step
@@ -379,9 +453,18 @@ export default function ViajePage() {
             </p>
           )}
           <p>
-            {n(u.doubtful)} de las {n(u.used)} filas no pasaron alguna revisión: casi todas están en tablas enteras que
-            fallaron, y unas pocas son números sueltos que no cuadran con los otros años de su distrito. No se borran:
-            siguen a la vista, marcadas como dudosas, pero nunca se usan en las frases ni en las comparaciones.{" "}
+            {n(u.doubtful)} de las {n(u.used)} filas no pasaron alguna revisión:{" "}
+            {n(u.doubtful - u.doubtfulSingle - u.doubtfulBlock)} están en tablas enteras que fallaron
+            {u.doubtfulBlock > 0 ? (
+              <>
+                , {n(u.doubtfulBlock)} son de una provincia cuyos números de ese año no cuadran con los del resto del país
+                y{" "}
+              </>
+            ) : (
+              " y "
+            )}
+            {n(u.doubtfulSingle)} son números sueltos que no cuadran. No se borran: siguen a la vista, marcadas como dudosas,
+            pero nunca se usan en las frases ni en las comparaciones.{" "}
             <Link href="/metodologia#datos-dudosos" className="link">
               Las cuatro revisiones, explicadas
             </Link>
@@ -396,14 +479,14 @@ export default function ViajePage() {
             sentence && (
               <figure className="rounded-xl border border-line bg-surface p-5 md:p-6">
                 <figcaption className="text-sm text-ink-2">
-                  La fila de {example!.district} termina convertida en esta frase:
+                  Los robos de {counted!.district} terminan convertidos en esta frase:
                 </figcaption>
                 <blockquote className="mt-3 text-lg leading-relaxed text-ink md:text-xl">{sentence}</blockquote>
                 <p className="mt-4 text-sm text-ink-3">
-                  El {fmtNumber(robo!.total, 2)} de la tabla se redondea a {fmtRate(robo!.total)} para que se lea fácil.
+                  El {fmtNumber(roboSum!.rate, 2)} del paso 3 se redondea a {fmtRate(roboSum!.rate)} para que se lea fácil.
                 </p>
                 <Link href="/mi-zona/san-jose/pavas#robo" className="btn-outline mt-5">
-                  Ver la página de {example!.district} <ArrowRight aria-hidden className="size-4" />
+                  Ver la página de {counted!.district} <ArrowRight aria-hidden className="size-4" />
                 </Link>
               </figure>
             )

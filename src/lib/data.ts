@@ -26,6 +26,9 @@ export interface CrimeRecord {
   count: number;
   unit?: "count" | "rate_per_10k";  // undefined = legacy (treat as count)
   source: string;
+  /** Only on rows counted from the OIJ case records: the cases and the INEC population behind the rate. */
+  cases?: number;
+  population?: number;
 }
 
 export interface CantonData {

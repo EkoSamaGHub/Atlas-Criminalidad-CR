@@ -5,11 +5,14 @@
 //
 // The official tables give a rate for each district, never the number of
 // residents behind it. So a province's value, and the country's, is the plain
-// average of their districts. For rare crimes (homicide, rape) a district that
-// appears in that year's robbery tables but has no row for the crime had no
-// cases, and counts as zero; leaving those districts out made the averages about
-// twice the official national rate. The province rows in crimes.json were
-// computed by the import without those zeros, so they are not used here.
+// average of their districts. Robbery, theft and homicide come from the OIJ case
+// records instead (scripts/case_records.py): a rate for every district, counted
+// the same way every year. For a rare crime read from the official tables
+// (rape), a district that appears in that year's table (it has a robbery or
+// theft row there) but has no row for the crime had no cases, and counts as
+// zero; leaving those districts out made the averages about twice the official
+// national rate. The province rows in crimes.json were computed by the import
+// without those zeros, so they are not used here.
 //
 // Checks:
 //   0. Source flags: tables the import (scripts/annex_repair.py) checked against
@@ -30,13 +33,17 @@
 //      since its average is made from those rows.
 //   4. Single values: a robbery or theft value that is more than CELL_FACTOR
 //      times above or below the same district's other years (their median,
-//      at least three of them) is doubtful on its own. It runs first, so these
-//      values stay out of every average, ranking and comparison. A rare crime
-//      can jump with a few cases, so it is not checked this way; but when a
-//      district's robbery or theft value is marked (and its table is not
-//      doubtful as a whole), the district's homicide and rape values from the
-//      same file and year are set aside too, since one error in a district's
-//      figures of a table can affect all of them.
+//      at least three of them) is doubtful on its own; one counted from the
+//      case records only when that many cases more or fewer would almost never
+//      happen by chance. It runs first, so these values stay out of every
+//      average, ranking and comparison. A rare crime can jump with a few cases,
+//      so it is not checked this way; but when a district's robbery or theft
+//      value in an official table is marked (and that table is not doubtful as
+//      a whole), the district's rare-crime values from the same file and year
+//      are set aside too, since one error in a district's row of a table can
+//      affect all its figures. Where the case records replaced the official
+//      robbery and theft values, those are kept for this (not shown), and a
+//      row is set aside only if the case records do not bear its value out.
 // Doubtful values stay visible (marked) but never feed headline sentences.
 // The checks run on every build, so the weekly data refresh is covered too.
 
@@ -68,6 +75,11 @@ const MIN_DISTRICT_RECORDS = 6;
 const MIN_DISTRICT_YEARS = 2;
 /** A province average needs at least this many districts. */
 const MIN_PROVINCE_DISTRICTS = 3;
+/**
+ * Check 2 by province: a province's typical district is compared with the rest
+ * of the country's when it has at least this many districts with a usual level.
+ */
+const BLOCK_MIN_DISTRICTS = 5;
 const PANDEMIC = " 2020 fue el año de la pandemia, así que parte de esta baja puede ser real.";
 const PANDEMIC_2021 = " En 2021 seguían restricciones por la pandemia, así que parte de esta baja puede ser real.";
 const pandemicNote = (year: number) => (year === 2020 ? PANDEMIC : year === 2021 ? PANDEMIC_2021 : "");
@@ -165,8 +177,40 @@ function median(xs: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
+/** How far a value is from its usual level, for the province check: "79% más bajo", "2,6 veces más alto". */
+export function moveWords(r: number): string {
+  if (r < 0.95) return `${fmtPct(1 - r)} más bajo`;
+  if (r <= 1.05) return "casi igual";
+  return r >= 2 ? `${fmtTimes(r)} veces más alto` : `${fmtPct(r - 1)} más alto`;
+}
+
 function mean(xs: number[]): number {
   return xs.reduce((a, b) => a + b, 0) / xs.length;
+}
+
+/** Chance below which a count is "almost never by chance" (check 4 on counted values). */
+const CHANCE_MAX = 0.001;
+
+/**
+ * Would a count this far from the expected one happen by chance less than
+ * CHANCE_MAX of the time? Cases that come one by one and independently follow
+ * a Poisson distribution. With 50 or more expected cases, a count 8 times off
+ * (check 4 only asks about those) is never chance.
+ */
+function unlikelyCount(n: number, expected: number): boolean {
+  if (expected >= 50) return true;
+  if (!(expected > 0)) return n > 0;
+  // P(X <= k) for X ~ Poisson(expected).
+  const cdf = (k: number) => {
+    let term = Math.exp(-expected);
+    let sum = term;
+    for (let i = 1; i <= k; i++) {
+      term *= expected / i;
+      sum += term;
+    }
+    return Math.min(1, sum);
+  };
+  return n < expected ? cdf(n) < CHANCE_MAX : 1 - cdf(n - 1) < CHANCE_MAX;
 }
 
 function ranks(xs: number[]): number[] {
@@ -303,11 +347,39 @@ const PLACE_ALIASES: Record<string, string> = {
   "grecia|riocuarto": "riocuarto|riocuarto",
 };
 
-/** Notes shown with a place, by official district code. */
+/** Notes shown with a place, by official district code (see also splitNotes). */
 const PLACE_NOTES: Record<number, string> = {
   21601:
-    "Río Cuarto ahora es un cantón, pero las tablas oficiales lo siguen publicando como un solo distrito de Grecia. Sus otros dos distritos, Santa Rita y Santa Isabel, no tienen datos propios.",
+    "Río Cuarto ahora es un cantón, pero las tablas oficiales de violaciones lo siguen publicando como un solo distrito de Grecia.",
 };
+
+/**
+ * Notes for districts created after 2011, which the OIJ records list on their
+ * own only from a given year (scripts/case_records.py, SPLITS): before it their
+ * cases, and so their figures, are in the district they came from.
+ */
+function splitNotes(splits: DistrictSplit[]): Map<number, string> {
+  const notes = new Map<number, string>();
+  const byParent = new Map<number, DistrictSplit[]>();
+  const nameOf = (code: number) => OFFICIAL.find((o) => o.code === code)?.name ?? String(code);
+  for (const s of splits) {
+    notes.set(
+      s.district,
+      `El OIJ registra los casos de este distrito por separado desde ${s.since}. Antes, muchos se anotaban en ${nameOf(s.from)}, así que hasta ${s.since - 1} contamos los dos distritos juntos. Por eso sus robos, hurtos y homicidios empiezan en ${s.since}.`,
+    );
+    if (!byParent.has(s.from)) byParent.set(s.from, []);
+    byParent.get(s.from)!.push(s);
+  }
+  for (const [parent, list] of byParent) {
+    const since = Math.min(...list.map((s) => s.since));
+    const together = list.length === 1 ? "los dos distritos" : `los ${list.length + 1} distritos`;
+    notes.set(
+      parent,
+      `Hasta ${since - 1}, muchos casos de ${joinList(list.map((s) => nameOf(s.district)))} se anotaban en este distrito, así que en esos años sus robos, hurtos y homicidios son de ${together} juntos.`,
+    );
+  }
+  return notes;
+}
 
 const officialByKey = new Map<string, OfficialDistrict>();
 const officialCantons = new Map<number, { name: string; pcode: number; province: string; districts: number }>();
@@ -359,6 +431,9 @@ interface RawRecord {
   unit?: string;
   /** The file the row was read from. */
   source?: string;
+  /** Rows counted from the OIJ case records: the cases behind the rate, and the population used. */
+  cases?: number;
+  population?: number;
 }
 
 type YearMap<T> = Map<number, T>;
@@ -371,6 +446,19 @@ interface Window {
   /** The years each district's value is made of (rare crimes: 2 or 3 of the window's years). */
   used: Map<string, number[]>;
   sorted: number[];
+}
+
+/** A province whose districts moved apart from the rest of the country in one year (check 2). */
+export interface ProvinceBlock {
+  crime: CrimeKey;
+  year: number;
+  province: string;
+  /** The province's typical district that year, as a multiple of its usual level. */
+  own: number;
+  /** The same for the rest of the country. */
+  rest: number;
+  /** How many of the province's districts had a usual level to compare with. */
+  districts: number;
 }
 
 /** What happened to every row of crimes.json on its way into the pages. */
@@ -389,8 +477,16 @@ export interface PipelineUsage {
   repeated: number;
   /** Rows the pages use. */
   used: number;
-  /** Of those, rows in a table that failed a check (shown marked, never in sentences). */
+  /**
+   * Of those, rows in a table that failed a check, values marked on their own,
+   * or a province's values that moved apart from the rest of the country
+   * (shown marked, never in sentences).
+   */
   doubtful: number;
+  /** Of the doubtful rows, the values marked on their own (check 4 and the values set aside with it). */
+  doubtfulSingle: number;
+  /** Of the doubtful rows, a province's values in a year its districts moved apart from the rest of the country. */
+  doubtfulBlock: number;
 }
 
 interface Db {
@@ -407,13 +503,30 @@ interface Db {
    * ones check 4 marked, plus the rare-crime values set aside with them.
    */
   cellFlag: Map<string, string>;
+  /**
+   * A province's district values in a year its districts moved apart from the
+   * rest of the country (check 2 by province), keyed like cellFlag. Unlike
+   * cellFlag they stay in the province and country averages, which are marked
+   * doubtful instead: without them the province would have no average.
+   */
+  blockFlag: Map<string, string>;
+  blocks: ProvinceBlock[];
   /** Check 4's own marks only: the district's usual value for that crime. */
   cellUsual: Map<string, number>;
-  /** Rare-crime values set aside because of a check-4 mark in the same file: key → that mark's key. */
+  /**
+   * Rare-crime values set aside because the same file's robbery or theft value
+   * for the district does not fit (check 4): key → that value's key in rowMarks.
+   */
   asideFrom: Map<string, string>;
+  /** Check 4's rule on the official tables' own robbery and theft values (shown or not). */
+  rowMarks: Map<string, { y: number; v: number; usual: number }>;
+  /** The case records replaced the official robbery and theft values (kept only for the checks). */
+  replacedTables: boolean;
   /** recordKey() of every crimes.json row behind a value marked doubtful on its own. */
   oddRecords: string[];
   present: YearMap<Set<string>>;
+  /** "crime|year" pairs where a district in `present` with no value had no cases (the zero rule). */
+  fillsZero: Set<string>;
   districts: DistrictRef[];
   districtById: Map<string, DistrictRef>;
   cantons: CantonRef[];
@@ -441,19 +554,47 @@ interface CrimesFile {
   sourceFlags: SourceFlag[];
   /** Official tables whose rows the import checked one by one against district populations. */
   checkedSources: Set<string>;
+  /**
+   * The official robbery and theft district rows that the case records replaced
+   * (null in files without them). Not shown: each official table row is still
+   * checked with them (check 4), and they tell which districts each year's table
+   * lists, as the robbery and theft rows of `records` do in older files.
+   */
+  replaced: { records: RawRecord[]; sourceFlags: SourceFlag[] } | null;
+  /** New districts the case records list on their own only from a given year. */
+  districtSplits: DistrictSplit[];
+}
+
+interface DistrictSplit {
+  /** Official code of the new district. */
+  district: number;
+  /** Official code of the district it came from. */
+  from: number;
+  /** First year the OIJ records list it on its own. */
+  since: number;
 }
 
 function readRecords(): CrimesFile {
   const p = path.join(process.cwd(), "public", "data", "crimes.json");
-  const empty = { records: [], generatedAt: null, sourceFlags: [], checkedSources: new Set<string>() };
+  const empty = {
+    records: [],
+    generatedAt: null,
+    sourceFlags: [],
+    checkedSources: new Set<string>(),
+    replaced: null,
+    districtSplits: [],
+  };
   if (!fs.existsSync(p)) return empty;
   const json = JSON.parse(fs.readFileSync(p, "utf-8"));
   if (Array.isArray(json)) return { ...empty, records: json as RawRecord[] };
+  const rep = json.replacedOfficialRows as { records?: RawRecord[]; sourceFlags?: SourceFlag[] } | null | undefined;
   return {
     records: (json.records ?? []) as RawRecord[],
     generatedAt: json.generatedAt ?? null,
     sourceFlags: (json.sourceFlags ?? []) as SourceFlag[],
     checkedSources: new Set<string>(json.checkedSources ?? []),
+    replaced: rep ? { records: rep.records ?? [], sourceFlags: rep.sourceFlags ?? [] } : null,
+    districtSplits: (json.districtSplits ?? []) as DistrictSplit[],
   };
 }
 
@@ -466,7 +607,10 @@ function nested<T>(outer: Map<CrimeKey, YearMap<T>>, crime: CrimeKey, year: numb
 }
 
 function build(): Db {
-  const { records, generatedAt, sourceFlags, checkedSources } = readRecords();
+  const { records, generatedAt, sourceFlags, checkedSources, replaced, districtSplits } = readRecords();
+  const notesBySplit = splitNotes(districtSplits);
+  const noteFor = (code: number) =>
+    [notesBySplit.get(code), PLACE_NOTES[code]].filter(Boolean).join(" ") || undefined;
   const provinceNames = new Set(PROVINCES.map((p) => p.name));
 
   interface Group {
@@ -480,7 +624,8 @@ function build(): Db {
   const groups = new Map<string, Group>();
   const cantonNames = new Map<string, Map<string, number>>();
   const cantonProvinces = new Map<string, Map<string, number>>();
-  const rows: { g: string; crime: CrimeKey; year: number; v: number; key: string; src: string }[] = [];
+  /** n and pop: only on rows counted from the OIJ case records. */
+  const rows: { g: string; crime: CrimeKey; year: number; v: number; key: string; src: string; n?: number; pop?: number }[] = [];
 
   const usage: PipelineUsage = {
     total: records.length,
@@ -491,18 +636,17 @@ function build(): Db {
     repeated: 0,
     used: 0,
     doubtful: 0,
+    doubtfulSingle: 0,
+    doubtfulBlock: 0,
   };
   /** Which files each crime and year came from. */
   const seriesSources = new Map<string, Set<string>>();
-  for (const r of records) {
-    if (!r.district || !r.canton) {
-      usage.importAverages++;
-      continue;
-    }
-    if (r.period !== "Anual") {
-      usage.halfYear++;
-      continue;
-    }
+  /** Files whose rows were counted from the OIJ case records (they carry cases and population). */
+  const countedSources = new Set<string>();
+  /** The district group and value of a crimes.json row, or why the site does not use it. */
+  const place = (r: RawRecord) => {
+    if (!r.district || !r.canton) return "importAverages" as const;
+    if (r.period !== "Anual") return "halfYear" as const;
     const v = Number(r.count);
     const ck = nameKey(r.canton);
     const dk = nameKey(r.district);
@@ -514,26 +658,49 @@ function build(): Db {
       v < 0 ||
       !ck ||
       !dk
-    ) {
-      usage.unreadable++;
-      continue;
-    }
+    )
+      return "unreadable" as const;
     // One group per official district; names not on the official list keep
     // their own group (most are garbled PDF rows and are dropped below).
     const official = officialFor(ck, dk) ?? null;
     const oc = official?.ccode ?? officialCantonByKey.get(ck);
-    const cantonKey = oc !== undefined ? `#${oc}` : ck;
-    const gk = official ? `#${official.code}` : `${ck}|${dk}`;
+    return {
+      crime: r.crimeType,
+      v,
+      district: r.district.trim(),
+      canton: r.canton.trim(),
+      official,
+      cantonKey: oc !== undefined ? `#${oc}` : ck,
+      gk: official ? `#${official.code}` : `${ck}|${dk}`,
+    };
+  };
+  for (const r of records) {
+    const p = place(r);
+    if (typeof p === "string") {
+      usage[p]++;
+      continue;
+    }
+    const { v, official, cantonKey, gk } = p;
     let g = groups.get(gk);
     if (!g) groups.set(gk, (g = { cantonKey, official, n: 0, years: new Set(), names: new Map() }));
     g.n++;
     g.years.add(r.year);
-    inc(g.names, r.district.trim());
+    inc(g.names, p.district);
     if (!cantonNames.has(cantonKey)) cantonNames.set(cantonKey, new Map());
     if (!cantonProvinces.has(cantonKey)) cantonProvinces.set(cantonKey, new Map());
-    inc(cantonNames.get(cantonKey)!, r.canton.trim());
+    inc(cantonNames.get(cantonKey)!, p.canton);
     inc(cantonProvinces.get(cantonKey)!, r.province);
-    rows.push({ g: gk, crime: r.crimeType, year: r.year, v, key: recordKey(r), src: r.source ?? "" });
+    const counted = Number.isFinite(r.cases) && Number(r.population) > 0;
+    if (counted) countedSources.add(r.source ?? "");
+    rows.push({
+      g: gk,
+      crime: p.crime,
+      year: r.year,
+      v,
+      key: recordKey(r),
+      src: r.source ?? "",
+      ...(counted ? { n: r.cases, pop: r.population } : {}),
+    });
     const sk = `${r.crimeType}|${r.year}`;
     if (!seriesSources.has(sk)) seriesSources.set(sk, new Set());
     seriesSources.get(sk)!.add(r.source ?? "");
@@ -580,7 +747,7 @@ function build(): Db {
       province: canton.province,
       provinceSlug: canton.provinceSlug,
       code: g.official?.code ?? null,
-      note: g.official ? PLACE_NOTES[g.official.code] : undefined,
+      note: g.official ? noteFor(g.official.code) : undefined,
     };
     canton.districts.push(ref);
     groupToId.set(gk, ref.id);
@@ -591,9 +758,10 @@ function build(): Db {
   const districts = cantons.flatMap((c) => c.districts);
 
   const dval = new Map<CrimeKey, YearMap<Map<string, number>>>();
-  const present: YearMap<Set<string>> = new Map();
   /** The file each district value was read from, keyed "crime|year|districtId". */
   const cellSource = new Map<string, string>();
+  /** Values counted from the OIJ case records: cases and population, keyed like cellSource. */
+  const counted = new Map<string, { n: number; pop: number }>();
   for (const row of rows) {
     const id = groupToId.get(row.g);
     if (!id) {
@@ -605,28 +773,70 @@ function build(): Db {
     else {
       m.set(id, row.v);
       cellSource.set(`${row.crime}|${row.year}|${id}`, row.src);
+      if (row.n !== undefined && row.pop !== undefined) counted.set(`${row.crime}|${row.year}|${id}`, { n: row.n, pop: row.pop });
       usage.used++;
     }
-    if (row.crime === "robo" || row.crime === "hurto") {
-      if (!present.has(row.year)) present.set(row.year, new Set());
-      present.get(row.year)!.add(id);
+  }
+  /**
+   * The official tables' own robbery and theft values, and the file each came
+   * from: the values shown, or, where the case records replaced those, the ones
+   * kept for the checks (CrimesFile.replaced).
+   */
+  let tableVal = dval;
+  let tableSrc = cellSource;
+  if (replaced) {
+    tableVal = new Map();
+    tableSrc = new Map();
+    for (const r of replaced.records) {
+      const p = place(r);
+      const id = typeof p === "string" ? undefined : groupToId.get(p.gk);
+      if (typeof p === "string" || !id) continue;
+      const m = nested(tableVal, p.crime, r.year, () => new Map<string, number>());
+      if (m.has(id)) continue;
+      m.set(id, p.v);
+      tableSrc.set(`${p.crime}|${r.year}|${id}`, r.source ?? "");
     }
+  }
+  /**
+   * The districts in each year's official OIJ table: the ones with a robbery or
+   * theft row in it. A rare crime with no row for a district in that table had
+   * no cases (see the top of this file).
+   */
+  const present: YearMap<Set<string>> = new Map();
+  for (const crime of ["robo", "hurto"] as const) {
+    for (const [year, m] of tableVal.get(crime) ?? new Map<number, Map<string, number>>()) {
+      if (!present.has(year)) present.set(year, new Set());
+      for (const id of m.keys()) present.get(year)!.add(id);
+    }
+  }
+  /**
+   * Where that zero rule applies: rare crimes read from the official tables. A
+   * crime counted from the case records has a value for every district it can
+   * have one for; a missing one (a new district before the OIJ listed it on its
+   * own, see splitNotes) is not a zero.
+   */
+  const countedYears = new Set([...counted.keys()].map((k) => k.slice(0, k.lastIndexOf("|"))));
+  const fillsZero = new Set<string>();
+  for (const [crime, ym] of dval) {
+    if (!CRIMES[crime].rare) continue;
+    for (const year of ym.keys()) if (!countedYears.has(`${crime}|${year}`)) fillsZero.add(`${crime}|${year}`);
   }
 
   // 4. Single district values (check 4 at the top of this file; it runs first
   // because the averages below leave these values out). Robbery and theft only:
   // a district's yearly level for them is steady, while a few cases more or
   // less swing the rare crimes a lot.
-  const brokenTables = new Set(sourceFlags.filter((f) => f.period === "Anual").map((f) => `${f.crimeType}|${f.year}`));
-  const cellFlag = new Map<string, string>();
-  /** For each value check 4 marked: the district's usual value (median of its other years). */
-  const cellUsual = new Map<string, number>();
-  /** How many values check 4 marked per "crime|year", too high and too low. */
-  const cellCount = new Map<string, { high: number; low: number }>();
-  for (const crime of CELL_CHECKED) {
-    const ym = dval.get(crime);
-    if (!ym) continue;
-    const years = [...ym.keys()].filter((y) => !brokenTables.has(`${crime}|${y}`)).sort((a, b) => a - b);
+  const brokenOf = (flags: SourceFlag[]) =>
+    new Set(flags.filter((f) => f.period === "Anual").map((f) => `${f.crimeType}|${f.year}`));
+  const brokenTables = brokenOf(sourceFlags);
+  /**
+   * Check 4's rule on one crime's district values: every value more than
+   * CELL_FACTOR times above or below the district's usual level (the median of
+   * its other years, at least three), keyed "crime|year|districtId".
+   */
+  const oddValues = (crime: CrimeKey, ym: YearMap<Map<string, number>>, broken: Set<string>) => {
+    const out = new Map<string, { y: number; v: number; usual: number }>();
+    const years = [...ym.keys()].filter((y) => !broken.has(`${crime}|${y}`)).sort((a, b) => a - b);
     for (const x of districts) {
       const series = years.flatMap((y) => {
         const v = ym.get(y)!.get(x.id);
@@ -637,40 +847,118 @@ function build(): Db {
         const usual = median(series.filter(([yy]) => yy !== y).map(([, o]) => o));
         if (!(usual > 0)) continue;
         const r = v / usual;
-        const what =
-          r > CELL_FACTOR && v - usual >= 10
-            ? `Este número es unas ${fmtTimes(r)} veces el de los otros años de este distrito (suele rondar ${fmtRate(usual)}).`
-            : r < 1 / CELL_FACTOR && usual >= 5
-              ? `Este número es ${fmtPct(1 - r)} más bajo que en los otros años de este distrito (suele rondar ${fmtRate(usual)}).`
-              : null;
-        if (!what) continue;
-        cellUsual.set(`${crime}|${y}|${x.id}`, usual);
-        cellFlag.set(
-          `${crime}|${y}|${x.id}`,
-          `${what} Puede ser un error de la tabla oficial o de nuestra lectura, o un año de verdad fuera de lo común; por eso no lo usamos en promedios ni comparaciones.`,
-        );
-        const c = cellCount.get(`${crime}|${y}`) ?? { high: 0, low: 0 };
-        if (r > 1) c.high++;
-        else c.low++;
-        cellCount.set(`${crime}|${y}`, c);
+        if ((r > CELL_FACTOR && v - usual >= 10) || (r < 1 / CELL_FACTOR && usual >= 5))
+          out.set(`${crime}|${y}|${x.id}`, { y, v, usual });
       }
+    }
+    return out;
+  };
+  const cellFlag = new Map<string, string>();
+  /** For each value check 4 marked: the district's usual value (median of its other years). */
+  const cellUsual = new Map<string, number>();
+  /** How many values check 4 marked per "crime|year", too high and too low. */
+  const cellCount = new Map<string, { high: number; low: number }>();
+  for (const crime of CELL_CHECKED) {
+    const ym = dval.get(crime);
+    if (!ym) continue;
+    for (const [key, { y, v, usual }] of oddValues(crime, ym, brokenTables)) {
+      // A value counted from the case records can only be off by chance or
+      // because of the records themselves. In a small district a handful of
+      // cases moves the rate a lot, so it is marked only when that many cases
+      // more or fewer would almost never happen by chance.
+      const c = counted.get(key);
+      if (c && !unlikelyCount(c.n, (usual * c.pop) / 10000)) continue;
+      const r = v / usual;
+      const what =
+        r > 1
+          ? `Este número es unas ${fmtTimes(r)} veces el de los otros años de este distrito (suele rondar ${fmtRate(usual)}).`
+          : `Este número es ${fmtPct(1 - r)} más bajo que en los otros años de este distrito (suele rondar ${fmtRate(usual)}).`;
+      cellUsual.set(key, usual);
+      cellFlag.set(
+        key,
+        c
+          ? `${what} Contamos estos casos uno por uno en los registros del OIJ, y una diferencia así no se explica por el azar: puede ser un cambio en cómo se anotó el lugar de los casos, o un año de verdad fuera de lo común. Por eso no lo usamos en promedios ni comparaciones.`
+          : `${what} Puede ser un error de la tabla oficial o de nuestra lectura, o un año de verdad fuera de lo común; por eso no lo usamos en promedios ni comparaciones.`,
+      );
+      const t = cellCount.get(`${crime}|${y}`) ?? { high: 0, low: 0 };
+      if (r > 1) t.high++;
+      else t.low++;
+      cellCount.set(`${crime}|${y}`, t);
     }
   }
   // Homicide and rape are too rare for that check: in a small district one case
   // moves the rate a lot. But a district's figures for a year come together in
   // one official table, so when its robbery or theft value there does not fit
   // (and the table as a whole is not to blame: fewer than CELL_TABLE_MIN such
-  // values), its homicide and rape values from the same file are set aside too.
-  // A rare crime with no row counts as zero only because the district is in that
-  // table, so that zero goes too.
-  /** Values set aside this way: their key → the check-4 key behind them. */
+  // values), its rare-crime values from the same file are set aside too. A rare
+  // crime with no row counts as zero only because the district is in that table,
+  // so that zero goes too. The robbery and theft values checked here are the
+  // table's own (tableVal), also where the case records replaced them on the
+  // site. Values counted from the case records are not a table row that could be
+  // misread, so nothing is set aside because of them, and they are never set
+  // aside themselves (they are not from the same file).
+  /** Check 4's rule on the official tables' own robbery and theft values. */
+  const rowMarks = new Map<string, { y: number; v: number; usual: number }>();
+  const tableBroken = replaced ? brokenOf(replaced.sourceFlags) : brokenTables;
+  for (const crime of CELL_CHECKED) {
+    const ym = tableVal.get(crime);
+    if (!ym) continue;
+    for (const [key, mark] of oddValues(crime, ym, tableBroken)) {
+      if (tableVal === dval && counted.has(key)) continue;
+      rowMarks.set(key, mark);
+    }
+  }
+  // Where the case records count the same district and year, they tell whether
+  // such a value is real: when they show about the same number (as far as chance
+  // and the table's own definition of the crime explain), the row was read right
+  // and the jump happened, so nothing is set aside because of it.
+  /** Each replaced official table's usual ratio to the case records ("crime|year"): its definition of the crime. */
+  const tableRatio = new Map<string, number>();
+  if (replaced) {
+    for (const crime of CELL_CHECKED) {
+      for (const [year, m] of tableVal.get(crime) ?? new Map<number, Map<string, number>>()) {
+        const ratios: number[] = [];
+        for (const [id, v] of m) {
+          const w = dval.get(crime)?.get(year)?.get(id);
+          if (v > 0 && w && counted.has(`${crime}|${year}|${id}`)) ratios.push(v / w);
+        }
+        if (ratios.length >= 20) tableRatio.set(`${crime}|${year}`, median(ratios));
+      }
+    }
+  }
+  /** The case records' value for the same district and year, when they bear out the official one. */
+  const borneOut = (key: string, v: number): boolean => {
+    const c = counted.get(key);
+    const t = tableRatio.get(key.slice(0, key.lastIndexOf("|")));
+    if (!c || t === undefined) return false;
+    const n = Math.round((v * c.pop) / 10000); // the cases behind the table's value, near enough
+    const expected = t * c.n;
+    return (expected > 0 && n / expected >= 1 / 3 && n / expected <= 3) || !unlikelyCount(n, expected);
+  };
+  /**
+   * How many of those marks each table ("crime|year") has. Borne out or not, they
+   * all count: in a table with many, its own way of counting the crime is the
+   * likelier cause (the 2020 and 2021 theft tables give about a third of what the
+   * case records count, a share that varies by district), and then the case
+   * records cannot single out misread rows.
+   */
+  const rowCount = new Map<string, number>();
+  for (const key of rowMarks.keys()) {
+    const table = key.slice(0, key.lastIndexOf("|"));
+    rowCount.set(table, (rowCount.get(table) ?? 0) + 1);
+  }
+  const unexplained = [...rowMarks]
+    .filter(([key, mark]) => rowCount.get(key.slice(0, key.lastIndexOf("|")))! < CELL_TABLE_MIN && !borneOut(key, mark.v))
+    .map(([key]) => key);
+  const why = replaced
+    ? " ni con los registros de casos del OIJ, así que esa fila pudo leerse mal (los robos y hurtos que mostramos no salen de esa tabla, sino de esos registros)"
+    : "";
+  /** Values set aside this way: their key → the key of the mark behind them. */
   const asideFrom = new Map<string, string>();
-  for (const key of cellUsual.keys()) {
+  for (const key of unexplained) {
     const [crime, ys, id] = key.split("|") as [CrimeKey, string, string];
     const y = Number(ys);
-    const n = cellCount.get(`${crime}|${y}`)!;
-    if (n.high + n.low >= CELL_TABLE_MIN) continue;
-    const src = cellSource.get(key);
+    const src = tableSrc.get(key);
     for (const [rare, ym] of dval) {
       if (!CRIMES[rare].rare) continue;
       const rk = `${rare}|${y}|${id}`;
@@ -680,7 +968,7 @@ function build(): Db {
       asideFrom.set(rk, key);
       cellFlag.set(
         rk,
-        `En la tabla oficial de ${y}, el dato de ${CRIMES[crime].plural} de este distrito no cuadra con sus otros años. Si los datos del distrito en esa tabla tienen un error, este también puede tenerlo; por eso no lo usamos en promedios ni comparaciones.`,
+        `En la tabla oficial de ${y}, el dato de ${CRIMES[crime].plural} de este distrito no cuadra con sus otros años${why}. Si los datos del distrito en esa tabla tienen un error, este también puede tenerlo; por eso no lo usamos en promedios ni comparaciones.`,
       );
     }
   }
@@ -710,7 +998,7 @@ function build(): Db {
     const tm: YearMap<number> = new Map();
     for (const year of [...ym.keys()].sort((a, b) => a - b)) {
       const vals = trustedCells(crime, year);
-      if (CRIMES[crime].rare)
+      if (fillsZero.has(`${crime}|${year}`))
         for (const id of present.get(year) ?? []) if (!vals.has(id) && !cellFlag.has(`${crime}|${year}|${id}`)) vals.set(id, 0);
       const byProvince = new Map<string, number[]>();
       for (const [id, v] of vals) {
@@ -735,9 +1023,12 @@ function build(): Db {
   }
 
   const flags: QualityFlag[] = [];
-  // Was this crime and year read from tables the import checked row by row?
+  // Was this crime and year counted from the case records, or read from tables
+  // the import checked row by row?
   const ending = (crime: CrimeKey, year: number) => {
     const src = seriesSources.get(`${crime}|${year}`);
+    if (src && src.size > 0 && [...src].every((s) => countedSources.has(s)))
+      return " Contamos estos casos uno por uno en los registros del OIJ, así que no es un error de lectura: el cambio viene de los registros mismos.";
     return src && src.size > 0 && [...src].every((s) => checkedSources.has(s))
       ? " Revisamos que la leímos tal como se publicó, así que el problema está en la tabla oficial."
       : " Puede ser un error en la tabla oficial o al leerla.";
@@ -867,6 +1158,85 @@ function build(): Db {
     }
   }
 
+  // 2, by province: each province's districts against the rest of the country.
+  // A province's part of an official table can be off on its own (a misread
+  // page, or one published wrong) while the rest is fine. The checks above see
+  // the country's districts as a whole and each province's average, which a
+  // few districts can move by themselves. Here each district's value is
+  // compared with its usual level (the median of its other years, in tables
+  // not doubtful as a whole), and a province's typical district with the rest
+  // of the country's. When it moved more than LEVEL_HIGH times as much, or less
+  // than LEVEL_LOW times, the province's values of that year are doubtful:
+  // shown marked and never compared. They stay in the province's and the
+  // country's averages, which are marked doubtful instead (without them the
+  // province would have no average). Rare crimes are left out: in a small
+  // district one case moves the rate a lot.
+  const blockFlag = new Map<string, string>();
+  const blocks: ProvinceBlock[] = [];
+  for (const [crime, ym] of dval) {
+    if (CRIMES[crime].rare) continue;
+    const years = [...ym.keys()].filter((y) => !distFlag.has(`${crime}|${y}`));
+    for (const y of years) {
+      const ratios = new Map<string, number[]>();
+      for (const [id, v] of ym.get(y)!) {
+        if (cellFlag.has(`${crime}|${y}|${id}`)) continue;
+        const others: number[] = [];
+        for (const yy of years) {
+          const o = ym.get(yy)!.get(id);
+          if (yy !== y && o !== undefined && !cellFlag.has(`${crime}|${yy}|${id}`)) others.push(o);
+        }
+        if (others.length < 3) continue;
+        const usual = median(others);
+        if (!(usual > 0)) continue;
+        const p = provinceOf.get(id)!;
+        if (!ratios.has(p)) ratios.set(p, []);
+        ratios.get(p)!.push(v / usual);
+      }
+      const found: ProvinceBlock[] = [];
+      for (const [province, rs] of ratios) {
+        const rest = [...ratios].filter(([q]) => q !== province).flatMap(([, xs]) => xs);
+        if (rs.length < BLOCK_MIN_DISTRICTS || rest.length < BLOCK_MIN_DISTRICTS) continue;
+        const own = median(rs);
+        const elsewhere = median(rest);
+        if (!(elsewhere > 0)) continue;
+        if (own / elsewhere >= LEVEL_LOW && own / elsewhere <= LEVEL_HIGH) continue;
+        found.push({ crime, year: y, province, own, rest: elsewhere, districts: rs.length });
+      }
+      for (const b of found) {
+        const what = `el distrito típico de ${b.province} sale ${moveWords(b.own)} que en sus otros años, y en el resto del país, ${moveWords(b.rest)}.`;
+        const reason = `${what.charAt(0).toUpperCase()}${what.slice(1)} Es raro que una sola provincia se aparte tanto del resto.${ending(crime, y)}`;
+        for (const id of ym.get(y)!.keys()) {
+          const key = `${crime}|${y}|${id}`;
+          if (provinceOf.get(id) === b.province && !cellFlag.has(key))
+            blockFlag.set(key, `${reason} Por eso no usamos los datos de ${b.province} de ${y} para comparar.`);
+        }
+        provFlag.set(`${crime}|${y}|${b.province}`, reason);
+        const flag = flags.find((f) => f.crime === crime && f.year === y && f.level === "provincia" && f.place === b.province);
+        if (flag) flag.reason = reason;
+        else flags.push({ crime, year: y, level: "provincia", place: b.province, reason });
+        blocks.push(b);
+      }
+      // Set after the province check, so the other provinces do not inherit it.
+      if (found.length === 1) {
+        const b = found[0];
+        natFlag.set(
+          `${crime}|${y}`,
+          `Este promedio incluye los datos de ${b.province}, que no cuadran: el distrito típico de ${b.province} sale ${moveWords(b.own)} que en sus otros años, y en el resto del país, ${moveWords(b.rest)}.${ending(crime, y)}`,
+        );
+      } else if (found.length > 1) {
+        natFlag.set(
+          `${crime}|${y}`,
+          `Este promedio incluye los datos de ${joinList(found.map((b) => b.province))}, que no cuadran con los del resto del país.${ending(crime, y)}`,
+        );
+      }
+    }
+  }
+  // The rows of crimes.json behind them, so the data explorer marks them too.
+  for (const row of rows) {
+    const id = groupToId.get(row.g);
+    if (id && blockFlag.has(`${row.crime}|${row.year}|${id}`)) oddRecords.push(row.key);
+  }
+
   // Comparison windows for district verdicts.
   const windows = new Map<CrimeKey, Window | null>();
   for (const crime of ALL_CRIMES) {
@@ -890,10 +1260,10 @@ function build(): Db {
       const vals: number[] = [];
       const ys: number[] = [];
       for (const y of wYears) {
-        if (cellFlag.has(`${crime}|${y}|${d.id}`)) continue;
+        if (cellFlag.has(`${crime}|${y}|${d.id}`) || blockFlag.has(`${crime}|${y}|${d.id}`)) continue;
         const v = ym.get(y)!.get(d.id);
         if (v !== undefined) vals.push(v);
-        else if (CRIMES[crime].rare && present.get(y)?.has(d.id)) vals.push(0);
+        else if (fillsZero.has(`${crime}|${y}`) && present.get(y)?.has(d.id)) vals.push(0);
         else continue;
         ys.push(y);
       }
@@ -914,7 +1284,17 @@ function build(): Db {
   for (const key of cellFlag.keys()) {
     const [crime, y, id] = key.split("|");
     // A zero that stands for a missing row is not a row of crimes.json.
-    if (!distFlag.has(`${crime}|${y}`) && dval.get(crime as CrimeKey)?.get(Number(y))?.has(id)) usage.doubtful++;
+    if (!distFlag.has(`${crime}|${y}`) && dval.get(crime as CrimeKey)?.get(Number(y))?.has(id)) {
+      usage.doubtful++;
+      usage.doubtfulSingle++;
+    }
+  }
+  for (const key of blockFlag.keys()) {
+    const [crime, y, id] = key.split("|");
+    if (dval.get(crime as CrimeKey)?.get(Number(y))?.has(id)) {
+      usage.doubtful++;
+      usage.doubtfulBlock++;
+    }
   }
 
   return {
@@ -926,10 +1306,15 @@ function build(): Db {
     dval,
     distFlag,
     cellFlag,
+    blockFlag,
+    blocks,
     cellUsual,
     asideFrom,
+    rowMarks,
+    replacedTables: !!replaced,
     oddRecords,
     present,
+    fillsZero,
     districts,
     districtById: new Map(districts.map((d) => [d.id, d])),
     cantons,
@@ -1139,6 +1524,11 @@ export interface ZoneMapData {
   national: Record<string, (number | null)[]>;
   /** Why a crime's district table for a year is doubtful, or null. Applies to every place. */
   doubt: Record<string, (string | null)[]>;
+  /**
+   * Why the country average alone is doubtful while its district table is not
+   * (a province's values in it do not fit with the rest), or null.
+   */
+  nationalDoubt: Record<string, (string | null)[]>;
   /** By official province code. */
   provinces: Record<string, { name: string; href: string; values: Record<string, (number | null)[]>; doubt: Record<string, (string | null)[]> }>;
   /**
@@ -1163,7 +1553,7 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
 /** Figures for the zone map, keyed by the official codes the map shapes carry. */
 export function getZoneMapData(crimes: CrimeKey[] = OIJ_CRIMES): ZoneMapData {
   const d = db();
-  const out: ZoneMapData = { crimes, years: {}, defaultYear: {}, national: {}, doubt: {}, provinces: {}, cantons: {}, districts: {} };
+  const out: ZoneMapData = { crimes, years: {}, defaultYear: {}, national: {}, doubt: {}, nationalDoubt: {}, provinces: {}, cantons: {}, districts: {} };
 
   const provinceByCode = new Map<number, ProvinceRef>();
   for (const o of OFFICIAL) {
@@ -1202,6 +1592,7 @@ export function getZoneMapData(crimes: CrimeKey[] = OIJ_CRIMES): ZoneMapData {
       return v === null ? null : round2(v);
     });
     out.doubt[crime] = years.map((y) => d.distFlag.get(`${crime}|${y}`) ?? null);
+    out.nationalDoubt[crime] = years.map((y) => (d.distFlag.has(`${crime}|${y}`) ? null : (d.natFlag.get(`${crime}|${y}`) ?? null)));
     for (const [pcode, p] of provinceByCode) {
       out.provinces[pcode].values[crime] = years.map((y) => {
         const v = d.pval.get(crime)?.get(y)?.get(p.name);
@@ -1214,7 +1605,7 @@ export function getZoneMapData(crimes: CrimeKey[] = OIJ_CRIMES): ZoneMapData {
     const valueOf = (id: string, y: number): number | null => {
       const raw = ym.get(y)?.get(id);
       if (raw !== undefined) return raw;
-      return CRIMES[crime].rare && d.present.get(y)?.has(id) ? 0 : null;
+      return d.fillsZero.has(`${crime}|${y}`) && d.present.get(y)?.has(id) ? 0 : null;
     };
     for (const x of d.districts) {
       if (x.code === null) continue;
@@ -1224,7 +1615,7 @@ export function getZoneMapData(crimes: CrimeKey[] = OIJ_CRIMES): ZoneMapData {
         return v === null ? null : round2(v);
       });
       for (const y of years) {
-        const reason = d.cellFlag.get(`${crime}|${y}|${x.id}`);
+        const reason = d.cellFlag.get(`${crime}|${y}|${x.id}`) ?? d.blockFlag.get(`${crime}|${y}|${x.id}`);
         if (!reason) continue;
         entry.doubt ??= {};
         (entry.doubt[crime] ??= {})[y] = reason;
@@ -1234,7 +1625,7 @@ export function getZoneMapData(crimes: CrimeKey[] = OIJ_CRIMES): ZoneMapData {
       const members = districtsOf.get(ccode) ?? [];
       out.cantons[ccode].values[crime] = years.map((y) => {
         const vs = members
-          .filter((x) => !d.cellFlag.has(`${crime}|${y}|${x.id}`))
+          .filter((x) => !d.cellFlag.has(`${crime}|${y}|${x.id}`) && !d.blockFlag.has(`${crime}|${y}|${x.id}`))
           .map((x) => valueOf(x.id, y))
           .filter((v): v is number => v !== null);
         return vs.length ? [round2(mean(vs)), vs.length] : null;
@@ -1327,6 +1718,8 @@ export interface DistrictCrime {
    * district's robbery or theft value does not fit (`because` says which).
    */
   aside: { year: number; because: CrimeKey }[];
+  /** Years whose value is doubtful because its province's values that year do not fit with the rest of the country. */
+  blockYears: number[];
   /** The year(s) districts are compared on for this crime. */
   windowYears: number[];
 }
@@ -1341,14 +1734,13 @@ export interface DistrictProfile {
 
 function districtCrime(d: Db, crime: CrimeKey, id: string): DistrictCrime {
   const ym = d.dval.get(crime) ?? new Map<number, Map<string, number>>();
-  const rare = CRIMES[crime].rare;
   const series: SeriesPoint[] = [...ym.keys()]
     .sort((a, b) => a - b)
     .map((year) => {
       const raw = ym.get(year)!.get(id);
-      const value = raw !== undefined ? raw : rare && d.present.get(year)?.has(id) ? 0 : null;
+      const value = raw !== undefined ? raw : d.fillsZero.has(`${crime}|${year}`) && d.present.get(year)?.has(id) ? 0 : null;
       const tableReason = d.distFlag.get(`${crime}|${year}`);
-      const reason = tableReason ?? d.cellFlag.get(`${crime}|${year}|${id}`);
+      const reason = tableReason ?? d.cellFlag.get(`${crime}|${year}|${id}`) ?? d.blockFlag.get(`${crime}|${year}|${id}`);
       return {
         year,
         value,
@@ -1366,7 +1758,18 @@ function districtCrime(d: Db, crime: CrimeKey, id: string): DistrictCrime {
     const from = d.asideFrom.get(`${crime}|${p.year}|${id}`);
     return from ? [{ year: p.year, because: from.split("|")[0] as CrimeKey }] : [];
   });
-  return { crime, series, comparison: comparisonFor(d, crime, id), oddYears, aside, windowYears: d.windows.get(crime)?.years ?? [] };
+  const blockYears = series
+    .filter((p) => !d.distFlag.has(`${crime}|${p.year}`) && d.blockFlag.has(`${crime}|${p.year}|${id}`))
+    .map((p) => p.year);
+  return {
+    crime,
+    series,
+    comparison: comparisonFor(d, crime, id),
+    oddYears,
+    aside,
+    blockYears,
+    windowYears: d.windows.get(crime)?.years ?? [],
+  };
 }
 
 export function getDistrictProfile(cantonSlug: string, districtSlug: string): DistrictProfile | null {
@@ -1438,11 +1841,41 @@ export function getCoverage() {
   };
 }
 
+/**
+ * The years between the site's first and last year for which a crime has no
+ * district figures, grouped: crimes missing the same years come together.
+ */
+export function getMissingYears(): { crimes: CrimeKey[]; years: number[] }[] {
+  const d = db();
+  const { firstYear, lastYear } = getCoverage();
+  if (firstYear === null || lastYear === null) return [];
+  const groups = new Map<string, { crimes: CrimeKey[]; years: number[] }>();
+  for (const crime of ALL_CRIMES) {
+    const have = d.dval.get(crime);
+    const years: number[] = [];
+    for (let y = firstYear; y <= lastYear; y++) if (!have?.get(y)?.size) years.push(y);
+    if (!years.length) continue;
+    const k = years.join(",");
+    if (!groups.has(k)) groups.set(k, { crimes: [], years });
+    groups.get(k)!.crimes.push(crime);
+  }
+  return [...groups.values()];
+}
+
 export function getQualityFlags(): QualityFlag[] {
   return db().flags;
 }
 
-/** recordKey() of the crimes.json rows whose value is doubtful on its own (check 4, and the rare values set aside with it). */
+/** Provinces whose districts moved apart from the rest of the country (check 2 by province). */
+export function getProvinceBlocks(): ProvinceBlock[] {
+  return db().blocks;
+}
+
+/**
+ * recordKey() of the crimes.json rows whose value is doubtful on its own (check
+ * 4, and the rare values set aside with it) or with its province's (check 2 by
+ * province).
+ */
 export function getOddRecordKeys(): string[] {
   return db().oddRecords;
 }
@@ -1486,6 +1919,11 @@ export interface SingleValueCheck {
   aside: {
     crimes: CrimeKey[];
     n: number;
+    /**
+     * The robbery and theft values behind them are the official tables' own,
+     * which the case records replaced on the site and were compared with.
+     */
+    withRecords: boolean;
     /** The largest of them. */
     example: {
       crime: CrimeKey;
@@ -1498,6 +1936,10 @@ export interface SingleValueCheck {
       /** The marked robbery or theft value behind it, as a multiple of its usual level. */
       because: CrimeKey;
       times: number;
+      /** That value, its usual level, and the case records' value for the same district and year (null: none). */
+      official: number;
+      usual: number;
+      records: number | null;
     } | null;
   };
 }
@@ -1550,9 +1992,11 @@ export function getSingleValueCheck(): SingleValueCheck {
       if (y === year || d.distFlag.has(`${crime}|${y}`) || d.cellFlag.has(`${crime}|${y}|${id}`)) continue;
       const v = m.get(id);
       if (v !== undefined) others.push(v);
-      else if (d.present.get(y)?.has(id)) others.push(0);
+      else if (d.fillsZero.has(`${crime}|${y}`) && d.present.get(y)?.has(id)) others.push(0);
     }
-    const [bc, bys] = from.split("|") as [CrimeKey, string];
+    const [bc] = from.split("|") as [CrimeKey];
+    const mark = d.rowMarks.get(from)!;
+    const shown = d.dval.get(bc)?.get(year)?.get(id);
     const x = d.districtById.get(id)!;
     asideExample = {
       crime,
@@ -1562,12 +2006,17 @@ export function getSingleValueCheck(): SingleValueCheck {
       value,
       otherMax: others.length ? Math.max(...others) : null,
       because: bc,
-      times: d.dval.get(bc)!.get(Number(bys))!.get(id)! / d.cellUsual.get(from)!,
+      times: mark.v / mark.usual,
+      official: mark.v,
+      usual: mark.usual,
+      records: d.replacedTables && shown !== undefined ? shown : null,
     };
   }
+  const asideCrimes = new Set([...d.asideFrom.keys()].map((k) => k.split("|")[0]));
   const aside = {
-    crimes: ALL_CRIMES.filter((c) => CRIMES[c].rare && d.dval.has(c)),
+    crimes: ALL_CRIMES.filter((c) => asideCrimes.has(c)),
     n: d.asideFrom.size,
+    withRecords: d.replacedTables,
     example: asideExample,
   };
   return { crimes: CELL_CHECKED, factor: CELL_FACTOR, tableMin: CELL_TABLE_MIN, marked, tables, example, aside };

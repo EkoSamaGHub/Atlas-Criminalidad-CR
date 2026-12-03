@@ -28,7 +28,7 @@ export interface NetEdge {
 }
 
 const W = 1088;
-const H = 520;
+const H = 560;
 const PAD_X = 95;
 const X = (layer: number, layers: number) => PAD_X + (layer * (W - 2 * PAD_X)) / (layers - 1);
 

@@ -14,29 +14,30 @@ Crime category incidence rate tracking (`rate_per_10k`, sum of provincial annual
 
 | Year | Sum of Provincial Rates (/10k) |
 |---|---|
-| 2016 | 148.85 |
-| 2018 | 226.71 |
-| 2019 | 227.11 |
-| 2020 | 77.0 |
-| 2021 | 93.01 |
-| 2022 | 244.78 |
-| 2023 | 168.21 |
-| 2024 | 166.64 |
-| 2025 | 683.51 |
+| 2016 | 293.52 |
+| 2017 | 292.08 |
+| 2018 | 285.13 |
+| 2019 | 276.4 |
+| 2020 | 170.41 |
+| 2021 | 197.4 |
+| 2022 | 245.01 |
+| 2023 | 239.83 |
+| 2024 | 204.54 |
+| 2025 | 195.38 |
 
 ## Provincial Distribution (Sum of Annual Rates /10k)
 
 | Province | Total Rate (/10k) |
 |---|---|
-| Alajuela | 208.48 |
-| Cartago | 206.35 |
-| Guanacaste | 283.73 |
-| Heredia | 214.49 |
-| Limón | 291.24 |
-| Puntarenas | 434.83 |
-| San José | 396.70 |
+| Alajuela | 211.22 |
+| Cartago | 220.51 |
+| Guanacaste | 326.71 |
+| Heredia | 294.60 |
+| Limón | 282.51 |
+| Puntarenas | 559.96 |
+| San José | 504.19 |
 
 ## Analysis Notes
 
-- Values represent incidence rates per 10,000 inhabitants (`rate_per_10k`) from OIJ and MSP statistical annexes.
-- See [[methodology-notes]] for source coverage across 2016 and 2018–2025.
+- Values represent incidence rates per 10,000 inhabitants (`rate_per_10k`): robbery, theft and homicide counted from the OIJ case records with INEC populations; the other crimes from the OIJ and MSP statistical annexes.
+- See [[methodology-notes]] for source coverage by year.

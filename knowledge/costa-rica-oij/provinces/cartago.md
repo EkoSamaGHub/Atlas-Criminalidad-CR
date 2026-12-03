@@ -11,21 +11,21 @@ tags: province, cartago, costa-rica
 
 | Crime Type | Count | % of Province | % of National |
 |---|---|---|---|
-| armas | 150.53 | 8.9% | 9.5% |
-| homicidio | 26.11 | 1.5% | 9.0% |
-| hurto | 206.35 | 12.2% | 10.1% |
-| narcotrafico | 506.25 | 29.9% | 10.9% |
-| penalizacion_violencia | 98.99 | 5.8% | 11.3% |
-| robo | 593.18 | 35.0% | 10.1% |
-| violacion | 28.11 | 1.7% | 12.5% |
-| violencia_domestica | 86.07 | 5.1% | 7.1% |
+| armas | 36.75 | 2.4% | 9.0% |
+| homicidio | 8.53 | 0.6% | 10.3% |
+| hurto | 220.51 | 14.4% | 9.2% |
+| narcotrafico | 613.96 | 40.2% | 11.1% |
+| penalizacion_violencia | 96.21 | 6.3% | 8.6% |
+| robo | 433.4 | 28.4% | 12.0% |
+| violacion | 17.47 | 1.1% | 14.1% |
+| violencia_domestica | 100.78 | 6.6% | 9.8% |
 
-**Total**: 1,695.59 crimes
+**Total**: 1,527.61 crimes
 
 ## Top 3 Crime Types
-- **robo**: 593.18 (35.0%)
-- **narcotrafico**: 506.25 (29.9%)
-- **hurto**: 206.35 (12.2%)
+- **narcotrafico**: 613.96 (40.2%)
+- **robo**: 433.4 (28.4%)
+- **hurto**: 220.51 (14.4%)
 
 ## Geographic/Contextual Notes
 See parent dataset [[index]] for national context and trend analysis.

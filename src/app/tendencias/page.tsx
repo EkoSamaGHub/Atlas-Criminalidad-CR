@@ -4,7 +4,7 @@ import { TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import TrendChart from "@/components/TrendChart";
 import { PROVINCES, getNationalTrends, type Trend } from "@/lib/facts";
-import { CRIMES, MSP_CRIMES, OIJ_CRIMES, PER_10K, changeWords, fmtRate } from "@/lib/crimes";
+import { CRIMES, MSP_CRIMES, OIJ_CRIMES, PER_10K, changeWords, fmtRate, joinList } from "@/lib/crimes";
 
 export const metadata: Metadata = {
   title: "¿Sube o baja la criminalidad?",
@@ -22,6 +22,15 @@ function TrendBlock({ t }: { t: Trend }) {
     t.latest && t.first && t.first.year !== t.latest.year && t.first.value > 0
       ? changeWords((t.latest.value - t.first.value) / t.first.value)
       : null;
+  // Each doubtful year with its own reason; years with the same reason go together.
+  const doubts: { years: number[]; reason: string }[] = [];
+  for (const s of t.series) {
+    if (!s.doubtful) continue;
+    const reason = s.reason ?? "";
+    const group = doubts.find((d) => d.reason === reason);
+    if (group) group.years.push(s.year);
+    else doubts.push({ years: [s.year], reason });
+  }
   return (
     <section aria-labelledby={`h-${t.crime}`} className="border-t border-line pt-7">
       <h2 id={`h-${t.crime}`} className="text-2xl font-extrabold tracking-[-0.02em]">
@@ -44,11 +53,17 @@ function TrendBlock({ t }: { t: Trend }) {
           series={[{ label: "Promedio de los distritos", kind: "place", points: t.series }]}
         />
       </div>
-      {t.doubtfulYears.length > 0 && (
-        <p className="mt-3 flex items-start gap-2 text-sm text-ink-2">
-          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn-ink" />
-          <span>Dato dudoso en {t.doubtfulYears.join(", ")}: {t.series.find((s) => s.doubtful)?.reason}</span>
-        </p>
+      {doubts.length > 0 && (
+        <ul className="mt-3 space-y-1.5 text-sm text-ink-2">
+          {doubts.map((d) => (
+            <li key={d.years[0]} className="flex items-start gap-2">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn-ink" />
+              <span>
+                Dato dudoso en {joinList(d.years.map(String))}: {d.reason}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
       <p className="mt-3 text-sm text-ink-3">
         <span className="font-bold text-ink-2">Qué se cuenta: </span>

@@ -11,21 +11,21 @@ tags: province, alajuela, costa-rica
 
 | Crime Type | Count | % of Province | % of National |
 |---|---|---|---|
-| armas | 182.81 | 9.8% | 11.6% |
-| homicidio | 30.01 | 1.6% | 10.4% |
-| hurto | 208.48 | 11.2% | 10.2% |
-| narcotrafico | 595.13 | 32.0% | 12.9% |
-| penalizacion_violencia | 103.64 | 5.6% | 11.8% |
-| robo | 609.82 | 32.8% | 10.4% |
-| violacion | 29.29 | 1.6% | 13.1% |
-| violencia_domestica | 99.64 | 5.4% | 8.2% |
+| armas | 49.39 | 3.1% | 12.1% |
+| homicidio | 7.07 | 0.4% | 8.5% |
+| hurto | 211.22 | 13.1% | 8.8% |
+| narcotrafico | 701.58 | 43.5% | 12.7% |
+| penalizacion_violencia | 107.41 | 6.7% | 9.6% |
+| robo | 399.5 | 24.7% | 11.0% |
+| violacion | 16.7 | 1.0% | 13.4% |
+| violencia_domestica | 121.57 | 7.5% | 11.9% |
 
-**Total**: 1,858.82 crimes
+**Total**: 1,614.44 crimes
 
 ## Top 3 Crime Types
-- **robo**: 609.82 (32.8%)
-- **narcotrafico**: 595.13 (32.0%)
-- **hurto**: 208.48 (11.2%)
+- **narcotrafico**: 701.58 (43.5%)
+- **robo**: 399.5 (24.7%)
+- **hurto**: 211.22 (13.1%)
 
 ## Geographic/Contextual Notes
 See parent dataset [[index]] for national context and trend analysis.

@@ -6,6 +6,7 @@ Scans:
   1. Local documents in public/data/sources/ (.pdf, .xlsx, .xls, .docx)
   2. Cached/downloaded statistical annex PDFs in public/data/pdfs/
   3. Existing raw Excel JSONs in public/data/raw/ (excluding _pdf.json and known bad duplicates)
+  4. OIJ case records in public/data/casos/ (robbery, theft and homicide; see case_records.py)
 
 Produces:
   - public/data/crimes.json (clean, deduplicated, unit-segregated dataset)
@@ -46,6 +47,7 @@ from cr_geo import (
     parse_number,
 )
 from annex_repair import build_annex
+import case_records
 
 # Ensure unbuffered output on Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -825,7 +827,7 @@ def main() -> None:
         f for f in RAW_DIR.glob("*.json")
         if not f.name.endswith("_pdf.json") and f.name not in EXCLUDED_FILENAMES
     )
-    print(f"\n[1/3] Scanning {len(excel_jsons)} raw Excel JSON file(s)...")
+    print(f"\n[1/4] Scanning {len(excel_jsons)} raw Excel JSON file(s)...")
     for f in excel_jsons:
         meta = manifest_by_name.get(f.name, {})
         recs = scan_excel_json(f, meta)
@@ -846,7 +848,7 @@ def main() -> None:
         f for f in PDF_DIR.glob("*.pdf")
         if f.name not in EXCLUDED_FILENAMES
     )
-    print(f"\n[2/3] Scanning {len(pdf_files)} cached PDF file(s)...")
+    print(f"\n[2/4] Scanning {len(pdf_files)} cached PDF file(s)...")
     # The official annex tables are read column by column and every row is
     # checked against the population behind its rates (see annex_repair.py).
     annex = build_annex(PDF_DIR, [n for n in PRIORITY_ANNEX_PDFS if n not in EXCLUDED_FILENAMES])
@@ -880,7 +882,7 @@ def main() -> None:
         if f.is_file() and f.suffix.lower() in {".pdf", ".xlsx", ".xls", ".docx"}
         and f.name not in EXCLUDED_FILENAMES
     )
-    print(f"\n[3/3] Scanning {len(local_files)} local document(s) in public/data/sources/...")
+    print(f"\n[3/4] Scanning {len(local_files)} local document(s) in public/data/sources/...")
     for f in local_files:
         ext = f.suffix.lower()
         if ext == ".pdf":
@@ -903,6 +905,55 @@ def main() -> None:
             "years": years, "units": units, "provinces": len(provs),
         })
 
+    # 4. Robbery, theft and homicide from the OIJ case records, counted the same way
+    # every year (see case_records.py). They replace those crimes from the official
+    # tables, whose definitions change from year to year; the tables stay in the
+    # audit as a cross-check, and their files stay available as published.
+    checked_sources = sorted(Path(n).stem for n, res in annex.items() if res.records)
+    replaced_official: dict[str, Any] | None = None
+    # Rows read from the official tables, before any are replaced (for the audit).
+    raw_extracted = len(all_records)
+    replaced_count = case_rows = 0
+    if case_records.available():
+        # Deduplicated like the final records, so a table read from two files counts once.
+        official_case = [r for r in deduplicate_records(all_records) if r["crimeType"] in case_records.CASE_CRIMES]
+        half_years = {r["year"] for r in official_case if r["period"] == "I Semestre" and r.get("district")}
+        built = case_records.build(half_years)
+        entry = built.audit
+        entry["officialComparison"] = case_records.compare_with_official(official_case, built)
+        audit_files.append(entry)
+        print(f"\n[4/4] OIJ case records: {len(built.records)} district rates, years={built.years}")
+        for note in entry["notes"]:
+            print(f"     - {note}")
+        # The official robbery and theft district values these replace. The site does
+        # not show them but still needs them: when a district's robbery or theft value
+        # in a table does not fit its other years, that table row may be misread, so
+        # its rape value is set aside too (check 4 in src/lib/facts.ts); and a district
+        # the table lists with no rape row counts as zero cases.
+        row_check = ("robo", "hurto")
+        replaced_official = {
+            "about": "Official robbery and theft district rates from the annual tables. The site shows these "
+                     "crimes from the OIJ case records instead; these rows are kept to check each official "
+                     "table row and to know which districts each year's table lists.",
+            "sourceFlags": [f for f in source_flags if f["crimeType"] in row_check],
+            "records": [r for r in official_case
+                        if r["period"] == "Anual" and r.get("district") and r["crimeType"] in row_check],
+        }
+        # How many rows of each kind of file the case records replace (Excel sources
+        # end in .json, as src/lib/pipeline.ts tells them apart).
+        replaced = [r for r in all_records if r["crimeType"] in case_records.CASE_CRIMES]
+        entry["replacedOfficialRows"] = {
+            "excel": sum(1 for r in replaced if str(r.get("source") or "").endswith(".json")),
+            "pdf": sum(1 for r in replaced if not str(r.get("source") or "").endswith(".json")),
+        }
+        replaced_count, case_rows = len(replaced), len(built.records)
+        all_records = [r for r in all_records if r["crimeType"] not in case_records.CASE_CRIMES] + built.records
+        source_flags = [f for f in source_flags if f["crimeType"] not in case_records.CASE_CRIMES]
+        checked_sources.append(case_records.SOURCE)
+        source_count += 1
+    else:
+        print("\n[4/4] OIJ case records not found (run scripts/oij_casos.py and scripts/inec_poblacion.py)")
+
     # Deduplicate + synthesize province-level rate summaries
     deduped = deduplicate_records(all_records)
     final_records = synthesize_province_rates(deduped)
@@ -917,15 +968,30 @@ def main() -> None:
         "yearTrend": by_year,
         # Tables (year, crime) the import checked and found broken in the official file.
         "sourceFlags": source_flags,
-        # Official tables whose every row was checked against district populations.
-        "checkedSources": sorted(Path(n).stem for n, res in annex.items() if res.records),
+        # Official tables whose every row was checked against district populations,
+        # and the OIJ case records (counted from the cases themselves).
+        "checkedSources": checked_sources,
+        # New districts the OIJ case records list on their own only from a given year
+        # (before it they are counted with the district they came from).
+        "districtSplits": [
+            {"district": child, "from": parent, "since": since}
+            for child, (parent, since) in sorted(case_records.SPLITS.items())
+        ] if case_records.available() else [],
+        # Official robbery and theft rows replaced by the case records (not shown on the site).
+        "replacedOfficialRows": replaced_official,
         "records": final_records,
     }
     CRIMES_PATH.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 
     audit = {
         "generatedAt": now_iso,
-        "rawExtracted": len(all_records),
+        # Rows read from the official tables.
+        "rawExtracted": raw_extracted,
+        # Of those, the robbery, theft and homicide rows the case records replace.
+        "replacedByCaseRecords": replaced_count,
+        # District rates counted from the OIJ case records.
+        "caseRecordRows": case_rows,
+        # The rows left (raw - replaced + case records) once repeated rows are dropped.
         "afterDeduplication": len(deduped),
         "finalRecords": len(final_records),
         "sourceFlags": source_flags,

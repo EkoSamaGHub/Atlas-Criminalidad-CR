@@ -1,8 +1,10 @@
 {
-  "generatedAt": "2026-12-03T16:47:45.836971Z",
+  "generatedAt": "2026-12-03T20:32:38.171181Z",
   "rawExtracted": 23650,
-  "afterDeduplication": 22419,
-  "finalRecords": 22881,
+  "replacedByCaseRecords": 12251,
+  "caseRecordRows": 17568,
+  "afterDeduplication": 28779,
+  "finalRecords": 29269,
   "sourceFlags": [
     {
       "year": 2021,
@@ -17,30 +19,6 @@
       "crimeType": "penalizacion_violencia",
       "source": "anexo_msp_2021_0.json",
       "reason": "En la hoja oficial del MSP de 2021 los títulos de las columnas están en otro orden. Reordenamos drogas y armas con seguridad, pero violencia doméstica y violencia contra las mujeres se parecen tanto que no podemos asegurar cuál es cuál."
-    },
-    {
-      "year": 2024,
-      "period": "Anual",
-      "crimeType": "hurto",
-      "source": "ATLAS 2024_Y_ANEXO_0",
-      "columns": [
-        "TACHA DE VEHÍCUO"
-      ],
-      "reason": "En la tabla oficial de 2024, una de las 2 columnas que forman hurtos no corresponde a sus distritos: sus números no cuadran con la población de cada distrito."
-    },
-    {
-      "year": 2024,
-      "period": "Anual",
-      "crimeType": "robo",
-      "source": "ATLAS 2024_Y_ANEXO_0",
-      "columns": [
-        "ASALTO A VIVIENDA",
-        "ASALTO A EDIFICACION",
-        "ROBO A EDIFICACIÓN",
-        "ROBO DE VEHÍCULO",
-        "ROBO A VIVIENDA"
-      ],
-      "reason": "En la tabla oficial de 2024, 5 de las 6 columnas que forman robos y asaltos no corresponden a sus distritos: sus números no cuadran con la población de cada distrito."
     }
   ],
   "files": [
@@ -1261,6 +1239,296 @@
       "years": [],
       "units": [],
       "provinces": 0
+    },
+    {
+      "file": "casos/oij_casos_por_distrito.json",
+      "type": "oij_case_records",
+      "records": 17568,
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7,
+      "crimes": {
+        "robo": [
+          "ASALTO",
+          "ROBO",
+          "ROBO DE VEHICULO"
+        ],
+        "hurto": [
+          "HURTO",
+          "TACHA DE VEHICULO"
+        ],
+        "homicidio": [
+          "HOMICIDIO"
+        ]
+      },
+      "population": "casos/inec_poblacion_distritos.json",
+      "perYear": {
+        "2016": {
+          "cases": 59721,
+          "withoutDistrict": 350,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2017": {
+          "cases": 60587,
+          "withoutDistrict": 396,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2018": {
+          "cases": 62927,
+          "withoutDistrict": 429,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2019": {
+          "cases": 59795,
+          "withoutDistrict": 472,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2020": {
+          "cases": 40417,
+          "withoutDistrict": 289,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2021": {
+          "cases": 42702,
+          "withoutDistrict": 414,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2022": {
+          "cases": 50568,
+          "withoutDistrict": 306,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2023": {
+          "cases": 49906,
+          "withoutDistrict": 379,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2024": {
+          "cases": 44918,
+          "withoutDistrict": 441,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        },
+        "2025": {
+          "cases": 41075,
+          "withoutDistrict": 457,
+          "withoutPopulation": 0,
+          "downloaded": "2026-12-03"
+        }
+      },
+      "officialDefinitions": {
+        "2018": "Asalto, Hurto y Robo (víctima: edificación, persona, vehículo, vivienda y otros); Robo de vehículo; sin columna de tacha de vehículo.",
+        "2023": "Asalto y Hurto (víctima: edificación, persona, vehículo, vivienda y otros); Robo (víctima: edificación, persona, vivienda y otros); Robo de vehículo; Tacha de vehículo aparte.",
+        "2025": "Asalto (víctima: edificación, persona, vivienda); Hurto (víctima: persona); Robo (víctima: edificación, vivienda y otros); Robo de vehículo; Tacha de vehículo."
+      },
+      "notes": [
+        "512616 casos de 10 años; 3933 (0.8 %) sin distrito conocido, que no entran en las tasas por distrito."
+      ],
+      "officialComparison": {
+        "homicidio": {
+          "Anual": {
+            "2016": {
+              "official": 575,
+              "records": 577,
+              "officialDistricts": 170
+            },
+            "2018": {
+              "official": 578,
+              "records": 584,
+              "officialDistricts": 180
+            },
+            "2019": {
+              "official": 553,
+              "records": 562,
+              "officialDistricts": 183
+            },
+            "2020": {
+              "official": 557,
+              "records": 570,
+              "officialDistricts": 187
+            },
+            "2021": {
+              "official": 577,
+              "records": 591,
+              "officialDistricts": 177
+            },
+            "2022": {
+              "official": 638,
+              "records": 668,
+              "officialDistricts": 201
+            },
+            "2023": {
+              "official": 695,
+              "records": 904,
+              "officialDistricts": 192
+            },
+            "2025": {
+              "official": 799,
+              "records": 868,
+              "officialDistricts": 206
+            }
+          },
+          "I Semestre": {
+            "2020": {
+              "official": 386,
+              "records": 270,
+              "officialDistricts": 158
+            },
+            "2025": {
+              "official": 407,
+              "records": 441,
+              "officialDistricts": 148
+            }
+          }
+        },
+        "hurto": {
+          "Anual": {
+            "2016": {
+              "official": 11555,
+              "records": 25376,
+              "officialDistricts": 402
+            },
+            "2018": {
+              "official": 18132,
+              "records": 24208,
+              "officialDistricts": 447
+            },
+            "2019": {
+              "official": 17968,
+              "records": 22948,
+              "officialDistricts": 452
+            },
+            "2020": {
+              "official": 5168,
+              "records": 14945,
+              "officialDistricts": 355
+            },
+            "2021": {
+              "official": 6233,
+              "records": 16606,
+              "officialDistricts": 372
+            },
+            "2022": {
+              "official": 19560,
+              "records": 20597,
+              "officialDistricts": 451
+            },
+            "2023": {
+              "official": 9331,
+              "records": 20237,
+              "officialDistricts": 370
+            },
+            "2024": {
+              "official": 8312,
+              "records": 18441,
+              "officialDistricts": 418
+            },
+            "2025": {
+              "official": 15669,
+              "records": 17632,
+              "officialDistricts": 408
+            }
+          },
+          "I Semestre": {
+            "2020": {
+              "official": 5993,
+              "records": 7839,
+              "officialDistricts": 396
+            },
+            "2025": {
+              "official": 7901,
+              "records": 8653,
+              "officialDistricts": 398
+            }
+          }
+        },
+        "robo": {
+          "Anual": {
+            "2016": {
+              "official": 33020,
+              "records": 33418,
+              "officialDistricts": 464
+            },
+            "2018": {
+              "official": 40287,
+              "records": 37706,
+              "officialDistricts": 460
+            },
+            "2019": {
+              "official": 39679,
+              "records": 35813,
+              "officialDistricts": 474
+            },
+            "2020": {
+              "official": 24566,
+              "records": 24613,
+              "officialDistricts": 466
+            },
+            "2021": {
+              "official": 25661,
+              "records": 25091,
+              "officialDistricts": 465
+            },
+            "2022": {
+              "official": 25289,
+              "records": 28997,
+              "officialDistricts": 465
+            },
+            "2023": {
+              "official": 23269,
+              "records": 28386,
+              "officialDistricts": 429
+            },
+            "2024": {
+              "official": 17082,
+              "records": 25161,
+              "officialDistricts": 432
+            },
+            "2025": {
+              "official": 18049,
+              "records": 22118,
+              "officialDistricts": 421
+            }
+          },
+          "I Semestre": {
+            "2020": {
+              "official": 14595,
+              "records": 13086,
+              "officialDistricts": 445
+            },
+            "2025": {
+              "official": 6733,
+              "records": 11113,
+              "officialDistricts": 408
+            }
+          }
+        }
+      },
+      "replacedOfficialRows": {
+        "excel": 6334,
+        "pdf": 5917
+      }
     }
   ]
 }

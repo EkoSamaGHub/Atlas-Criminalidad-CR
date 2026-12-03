@@ -73,14 +73,16 @@ function toggle<T>(arr: T[], val: T): T[] {
 }
 
 /**
- * Results of the site's automatic data checks, as "crime|year" keys.
- * nat: the whole country is off that year; prov: "crime|year|Province";
+ * Results of the site's automatic data checks, as "crime|year" keys: the same
+ * values the rest of the site marks. nat: the whole country is off that year;
  * dist: the district tables of that year failed a check; rows: single rows
- * (recordKey) whose value is far off the district's other years.
+ * (recordKey) whose value is far off the district's other years, or that are
+ * part of a province's values that do not fit with the rest of the country.
+ * A province whose average alone looks off is not here: its districts' values
+ * are not doubtful because of it.
  */
 export interface DoubtKeys {
   nat: string[];
-  prov: string[];
   dist: string[];
   rows?: string[];
 }
@@ -115,14 +117,12 @@ export default function DataExplorer({ records, doubt }: { records: CrimeRecord[
 
   const isDoubtful = useMemo(() => {
     const nat = new Set(doubt?.nat);
-    const prov = new Set(doubt?.prov);
     const dist = new Set(doubt?.dist);
     const rows = new Set(doubt?.rows);
     return (r: CrimeRecord) => {
       const k = `${r.crimeType}|${r.year}`;
       return (
         nat.has(k) ||
-        prov.has(`${k}|${r.province}`) ||
         (!!(r.canton || r.district) && dist.has(k)) ||
         rows.has(recordKey(r))
       );
@@ -198,7 +198,7 @@ export default function DataExplorer({ records, doubt }: { records: CrimeRecord[
 
   const exportCSV = useCallback(() => {
     const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
-    const header = ["year", "period", "province", "canton", "district", "crimeType", "count", "unit", "doubtful", "source"];
+    const header = ["year", "period", "province", "canton", "district", "crimeType", "count", "unit", "doubtful", "source", "cases", "population"];
     const rows = filtered.map((r) =>
       [
         r.year,
@@ -211,6 +211,8 @@ export default function DataExplorer({ records, doubt }: { records: CrimeRecord[
         unitOf(r),
         isDoubtful(r) ? "true" : "false",
         q(r.source),
+        r.cases ?? "",
+        r.population ?? "",
       ].join(","),
     );
     // The BOM lets Excel read accents (San José) correctly.

@@ -27,7 +27,7 @@ import {
   type SeriesPoint,
   type Trend,
 } from "./facts";
-import { getTableChecks } from "./pipeline";
+import { getCaseTotals, getTableChecks } from "./pipeline";
 import {
   ALL_CRIMES,
   CRIMES,
@@ -46,8 +46,10 @@ import {
 /** A question naming more districts than this gets a list to choose from, not their data. */
 const MAX_DISTRICTS = 6;
 const MAX_CANTONS = 3;
-/** Official total announced by the OIJ, checked against the recovered table total. */
+/** The 2025 total the OIJ announced; its case list has been corrected since (see getCaseTotals). */
 const OIJ_HOMICIDES_2025 = 873;
+/** The only section with numbers of cases. The rules name it, so both use this. */
+const COUNT_SECTION = "HOMICIDIOS EN NÚMERO DE CASOS";
 
 // ── Small formatters ──────────────────────────────────────────────────────────
 
@@ -147,22 +149,22 @@ function makeDataBlock(): string {
   push(
     "CÓMO LEER ESTOS DATOS",
     `- Son las mismas cifras revisadas que muestra el sitio.${updated ? ` Se actualizaron el ${updated}.` : ""}`,
-    `- Todas las cifras son tasas: casos ${PER_10K}. No son cantidades de casos.`,
+    `- Todas las cifras son tasas (casos ${PER_10K}), no cantidades de casos, salvo las de la sección «${COUNT_SECTION}».`,
     "- La cifra del país es el promedio de todos sus distritos, y la de cada provincia es el promedio de los distritos de esa provincia. Cada distrito cuenta igual, viva ahí mucha o poca gente. Por eso no son la tasa oficial que publica el OIJ para todo el país.",
     `- Años con datos: ${yearRuns(years)}.${missing.length ? ` No hay datos de ${joinList(missing.map(String))}.` : ""} No todos los delitos tienen todos esos años: «sin dato» quiere decir que la tabla oficial de ese año no lo trae por distrito o no se pudo usar.`,
     `- El sitio tiene datos de ${fmtNumber(cov.cantons)} cantones y ${fmtNumber(cov.districts)} distritos. No son necesariamente todos los del país.`,
     "- Los datos llegan hasta distrito. No hay datos por barrio, comunidad o calle, ni por mes, día u hora, ni sobre las víctimas o las causas.",
-    "- Fuentes: anexos estadísticos del OIJ (Organismo de Investigación Judicial) y del Ministerio de Seguridad Pública, publicados por el Observatorio de la Violencia del Ministerio de Justicia y Paz. El sitio es independiente: no pertenece a ninguna de esas instituciones.",
+    "- Fuentes: los robos, hurtos y homicidios se cuentan con la lista de casos del OIJ (Organismo de Investigación Judicial), de su sitio de datos abiertos, y la población de cada distrito del INEC, siempre con las mismas reglas. Las violaciones y los datos de la Fuerza Pública vienen de los anexos estadísticos del OIJ y del Ministerio de Seguridad Pública, publicados por el Observatorio de la Violencia del Ministerio de Justicia y Paz. El sitio es independiente: no pertenece a ninguna de esas instituciones.",
     "- DUDOSO marca una cifra que no pasó las revisiones del sitio.",
   );
 
-  // The one absolute number: recovered from the official 2025 table.
-  const counts = getTableChecks().filter((c) => c.homicides !== null && c.year !== null && !/semestre|\bI-20\d\d/i.test(c.file));
-  if (counts.length) {
-    push("", "UN SOLO DATO EN NÚMERO DE CASOS");
-    for (const c of counts) {
-      const confirmed = c.year === 2025 && c.homicides === OIJ_HOMICIDES_2025 ? " Coincide con el total que anunció el OIJ para ese año." : "";
-      push(`- Homicidios en todo el país en ${c.year}: ${fmtNumber(c.homicides!)}. Son los casos que trae la tabla oficial del OIJ de ${c.year}.${confirmed}`);
+  // Absolute numbers: the homicides in the OIJ case records, for the whole country.
+  const caseTotals = getCaseTotals();
+  if (caseTotals?.years.length) {
+    push("", `${COUNT_SECTION} (todo el país)`);
+    for (const y of caseTotals.years) {
+      const announced = y === 2025 ? ` El OIJ había anunciado ${fmtNumber(OIJ_HOMICIDES_2025)}; la lista se corrige con el tiempo.` : "";
+      push(`- ${y}: ${fmtNumber(caseTotals.byYear[y].homicidio)} homicidios en la lista de casos del OIJ.${announced}`);
     }
   }
 
@@ -177,7 +179,13 @@ function makeDataBlock(): string {
 
   const tables = getTableChecks().filter((c) => c.notes.length && !/semestre|\bI-20\d\d/i.test(c.file));
   if (tables.length) {
-    push("", "LO QUE ENCONTRÓ LA REVISIÓN DE LAS TABLAS OFICIALES RECIENTES");
+    // Robbery, theft and homicide now come from the case records, so a note
+    // about a table's robbery columns must not read as a doubt about them.
+    push(
+      "",
+      "LO QUE ENCONTRÓ LA REVISIÓN DE LAS TABLAS OFICIALES RECIENTES",
+      "Son los anexos estadísticos. De los del OIJ ahora solo salen las violaciones: los robos, hurtos y homicidios se cuentan con la lista de casos del OIJ, así que estas notas no cambian esas cifras. Una cifra es dudosa solo si trae la marca DUDOSO.",
+    );
     for (const c of tables) {
       const who = /msp|aprehensiones/i.test(c.file) ? "del Ministerio de Seguridad Pública" : "del OIJ";
       push(`- Tabla ${who}${c.year ? ` de ${c.year}` : ""}: ${c.notes.join(" ")}`);
@@ -399,9 +407,9 @@ const RULES = `Usted responde preguntas sobre la criminalidad en Costa Rica en u
 Lo más importante es no dar nunca una cifra equivocada. Siga siempre estas reglas:
 
 1. Use solo las cifras que están dentro de <datos> y de <datos_de_lugares>. No use cifras que conozca de otras fuentes o de memoria, aunque parezcan correctas.
-2. No haga cálculos nuevos: no sume ni promedie tasas, no saque porcentajes nuevos y no convierta tasas en cantidades de casos. Para comparar dos años que no traen un cambio ya calculado, dé las dos cifras.
-3. Las cifras son tasas: casos por cada 10 000 habitantes. Dígalo así. La cifra del país y la de cada provincia son el promedio de sus distritos: llámelas «promedio de los distritos», nunca «la tasa oficial del país».
-4. La única cantidad de casos que puede dar es la de la sección «UN SOLO DATO EN NÚMERO DE CASOS».
+2. No haga cálculos nuevos: no sume ni promedie cifras, no saque porcentajes nuevos y no convierta tasas en cantidades de casos ni cantidades en tasas. Para comparar dos años que no traen un cambio ya calculado, dé las dos cifras.
+3. Casi todas las cifras son tasas: casos por cada 10 000 habitantes. Dígalo así. La cifra del país y la de cada provincia son el promedio de sus distritos: llámelas «promedio de los distritos», nunca «la tasa oficial del país».
+4. Las únicas cantidades de casos son las de la sección «${COUNT_SECTION}»: los homicidios de todo el país, año por año, en la lista de casos del OIJ. Al darlas, diga que vienen de esa lista. No hay cantidades de casos de otros delitos ni de provincias, cantones o distritos.
 5. Una cifra marcada DUDOSO nunca se usa para conclusiones ni comparaciones, ni para decir si algo subió o bajó. Si la menciona, diga que es un dato dudoso y explique el motivo con palabras simples.
 6. Si los datos no responden la pregunta, dígalo con claridad y no adivine. Pasa con barrios o comunidades, calles, meses, horas, víctimas, causas, años que no están y lugares que no aparecen en los datos. Si preguntan por un cantón o distrito que no aparece en <datos_de_lugares>, sugiera buscarlo en Mi zona.
 7. No explique por qué un delito subió o bajó: los datos no dicen las causas. Solo puede repetir los motivos que traen los datos dudosos.

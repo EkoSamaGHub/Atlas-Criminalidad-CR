@@ -4,7 +4,7 @@ import SearchBox from "@/components/SearchBox";
 import TrendChart from "@/components/TrendChart";
 import { MAP_HEIGHT, MAP_WIDTH, PROVINCE_SHAPES } from "@/lib/geo-paths";
 import { getCoverage, getNationalTrends, getSearchIndex } from "@/lib/facts";
-import { CRIMES, PER_10K, changeWords, fmtRate } from "@/lib/crimes";
+import { CRIMES, PER_10K, changeWords, fmtRate, joinList } from "@/lib/crimes";
 
 function HeroMap() {
   return (
@@ -59,8 +59,8 @@ export default function HomePage() {
               <SearchBox items={items} onDark label="Su distrito o cantón" />
             </div>
             <p className="mt-5 max-w-xl text-sm text-brand-200">
-              Usamos los informes oficiales del OIJ de {coverage.firstYear} a {coverage.lastYear}, para {coverage.districts}{" "}
-              distritos. Cuando un dato parece tener errores, se lo decimos.
+              Usamos datos oficiales del OIJ de {coverage.firstYear} a {coverage.lastYear}, para {coverage.districts}{" "}
+              distritos: su lista de casos y sus informes. Cuando un dato parece tener errores, se lo decimos.
             </p>
           </div>
           <div className="mx-auto w-full max-w-[26rem] md:max-w-none">
@@ -122,7 +122,7 @@ export default function HomePage() {
             <p className="flex max-w-2xl items-start gap-2 text-sm text-ink-2">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-warn-ink" />
               <span>
-                Los datos de {doubtful.join(" y ")} parecen tener errores, casi siempre en la tabla oficial de ese año. En los
+                Los datos de {joinList(doubtful.map(String))} parecen tener errores, casi siempre en la tabla oficial de ese año. En los
                 gráficos aparecen con un
                 triángulo o un círculo vacío y no se usan en estas frases.
               </span>

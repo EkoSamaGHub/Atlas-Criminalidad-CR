@@ -612,9 +612,13 @@ if (!fs.existsSync(RAW_DIR)) {
   }
 
   // ── Orphan sources in crimes.json (no matching raw file) ───────────────────
+  // The OIJ case records (scripts/oij_casos.py) live in public/data/casos/.
+  const casosDir = path.join(RAW_DIR, "..", "casos");
+  const casosFiles = fs.existsSync(casosDir) ? fs.readdirSync(casosDir).filter((f) => f.endsWith(".json")) : [];
   const knownSources = new Set([
     ...excelFiles,
     ...pdfFiles.map((f) => f.replace("_pdf.json", "")),
+    ...casosFiles,
   ]);
   const orphans = [...new Set(records.map((r) => r.source))].filter(
     (s) => !knownSources.has(s) && !knownSources.has(s + ".json")
