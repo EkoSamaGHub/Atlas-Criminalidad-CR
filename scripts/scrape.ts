@@ -1,7 +1,8 @@
 #!/usr/bin/env tsx
 /**
  * Scrapes XLS/XLSX files from the Observatorio de la Violencia (MJP Costa Rica),
- * converts each sheet to JSON, and writes a manifest to public/data/.
+ * converts each sheet to JSON, and updates their entries in public/data/manifest.json
+ * (the manifest also lists the PDFs and other documents; their entries are kept).
  *
  * Usage: npm run scrape
  */
@@ -151,22 +152,40 @@ async function main() {
 
   console.log(`\n📥 Downloading ${queue.length} file(s)…\n`);
 
-  const manifest: ManifestEntry[] = [];
+  const scraped: ManifestEntry[] = [];
   for (const item of queue) {
     console.log(`  ↓ ${item.title}`);
     const entry = await downloadAndConvert(item.url, item.title);
-    if (entry) manifest.push(entry);
+    if (entry) scraped.push(entry);
     await sleep(400);
   }
 
-  manifest.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  // The manifest lists every document the import knows about, not only these
+  // Excel files: scan_documents.py downloads the PDFs it lists and reads them.
+  // So update the entries of the files downloaded here, add new ones, and keep
+  // the rest in their order. (Rewriting it with only the Excel files made the
+  // weekly update skip every PDF.)
+  const manifestPath = path.join(DATA_DIR, "manifest.json");
+  const files: ManifestEntry[] = fs.existsSync(manifestPath)
+    ? (JSON.parse(fs.readFileSync(manifestPath, "utf-8")).files ?? [])
+    : [];
+  const index = new Map(files.map((e, i) => [e.filename, i]));
+  for (const entry of scraped) {
+    const i = index.get(entry.filename);
+    if (i === undefined) {
+      index.set(entry.filename, files.length);
+      files.push(entry);
+    } else {
+      files[i] = { ...files[i], ...entry };
+    }
+  }
 
   fs.writeFileSync(
-    path.join(DATA_DIR, "manifest.json"),
-    JSON.stringify({ updatedAt: new Date().toISOString(), count: manifest.length, files: manifest }, null, 2)
+    manifestPath,
+    JSON.stringify({ updatedAt: new Date().toISOString(), count: files.length, files }, null, 2)
   );
 
-  console.log(`\n✅ Done — ${manifest.length} file(s) saved to public/data/`);
+  console.log(`\n✅ Done — ${scraped.length} file(s) saved to public/data/ (${files.length} in the manifest)`);
   console.log(`   Run "npm run process" to normalize the data for the frontend.\n`);
 }
 

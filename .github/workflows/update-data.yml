@@ -24,17 +24,21 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Install Node dependencies
         run: npm ci
 
+      # The PDF reader version the data was checked with (it brings its exact
+      # pdfminer.six version): another version can read some tables differently.
       - name: Install Python dependencies
-        run: pip install pdfplumber requests
+        run: pip install pdfplumber==0.11.10 requests
 
       - name: Scrape Excel files
         run: npm run scrape
 
+      # Downloads every PDF in the document list (about 300 MB; they are not kept
+      # in the repository) and reads their tables.
       - name: Extract PDF tables
         run: npm run extract-pdfs
 
@@ -47,6 +51,12 @@ jobs:
 
       - name: Normalise and build crimes.json
         run: npm run process
+
+      # Stops here, with nothing committed or published, if the new data lost a
+      # source, a crime and year, or rows (see the script): that almost always
+      # means a download failed, not that the official data changed.
+      - name: Check nothing was lost
+        run: python scripts/check_update.py
 
       - name: Commit updated data
         run: |

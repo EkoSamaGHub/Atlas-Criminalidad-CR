@@ -9,9 +9,9 @@
     "lint": "eslint",
     "scrape": "tsx scripts/scrape.ts",
     "process": "python scripts/scan_documents.py",
-    "extract-pdfs": "python scripts/scan_documents.py --download-pdfs",
+    "extract-pdfs": "python scripts/scan_documents.py --download-all",
     "scan": "python scripts/scan_documents.py",
-    "update-data": "python scripts/scan_documents.py --download-pdfs && tsx scripts/validate-data.ts",
+    "update-data": "python scripts/scan_documents.py --download-all && tsx scripts/validate-data.ts",
     "validate": "tsx scripts/validate-data.ts"
   },
   "dependencies": {

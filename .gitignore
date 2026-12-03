@@ -51,3 +51,7 @@ next-env.d.ts
 
 # downloaded source files (rebuilt by scripts/oij_casos.py)
 /.cache/
+
+# superseded 2021 OIJ annex (rates 10x too high, see EXCLUDED_FILENAMES in
+# scripts/scan_documents.py); the weekly scrape downloads it again
+/public/data/raw/anexo_estadistico_oij_21_0.json

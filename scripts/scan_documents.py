@@ -16,7 +16,12 @@ Produces:
 
 Usage:
   python scripts/scan_documents.py
-  python scripts/scan_documents.py --download-pdfs
+  python scripts/scan_documents.py --download-all    (every PDF in the manifest; npm run extract-pdfs)
+  python scripts/scan_documents.py --download-pdfs   (only PRIORITY_ANNEX_PDFS)
+
+Every PDF in public/data/pdfs/ is read, and that folder is not in the repository:
+a fresh copy needs --download-all to build the published data (the 2016 OIJ
+tables, for one, are not in PRIORITY_ANNEX_PDFS).
 """
 
 import argparse
