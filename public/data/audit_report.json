@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T20:32:38.171181Z",
+  "generatedAt": "2026-12-04T00:25:26.377742Z",
   "rawExtracted": 23650,
   "replacedByCaseRecords": 12251,
   "caseRecordRows": 17568,
@@ -371,14 +371,6 @@
       "provinces": 0
     },
     {
-      "file": "analisis_i_semestre_2020_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "ANEXO ESTADÍSTICO ATLAS DE APREHENSIONES MSP 2023.pdf",
       "type": "pdf",
       "records": 1432,
@@ -417,54 +409,6 @@
       },
       "notes": [
         "60 filas no pasan la prueba de población y quedan fuera."
-      ]
-    },
-    {
-      "file": "Anexo OIJ 2023.pdf",
-      "type": "pdf",
-      "records": 1176,
-      "years": [
-        2023
-      ],
-      "units": [
-        "rate_per_10k"
-      ],
-      "provinces": 7,
-      "checks": {
-        "rows": 467,
-        "columns": [
-          "Asalto",
-          "Homicidio doloso",
-          "Hurto",
-          "Robo",
-          "Robo de vehículo",
-          "Tacha de vehículo",
-          "Violación o tentativa de violación"
-        ],
-        "decimals": 1,
-        "populations": {
-          "confirmed": 434,
-          "unconfirmed": 38
-        },
-        "columnFit": {
-          "Asalto": 1.0,
-          "Homicidio doloso": 0.99,
-          "Hurto": 1.0,
-          "Robo": 1.0,
-          "Robo de vehículo": 1.0,
-          "Tacha de vehículo": 1.0,
-          "Violación o tentativa de violación": 1.0
-        },
-        "brokenColumns": [],
-        "rowsMoved": 412,
-        "rowsMatchPopulation": 378,
-        "rowsBetweenMatches": 55,
-        "rowsTested": 418,
-        "rowsDropped": 34
-      },
-      "notes": [
-        "En la tabla oficial, los números de 412 distritos están en la fila de otro distrito (corridos unas filas). Los devolvimos a su distrito: la población detrás de cada fila lo confirma.",
-        "34 filas no pasan la prueba de población y quedan fuera."
       ]
     },
     {
@@ -527,46 +471,6 @@
       "notes": [
         "Las tasas de esta tabla no corresponden a la población de sus distritos (solo 34 de 335 filas coinciden). No se usa."
       ]
-    },
-    {
-      "file": "Análisis de delitos contra la propiedad, 2025.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Análisis de delitos OIJ I trimestre 2025.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Análisis de delitos varios, I cuatrimestre de 2026.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Análisis de Homicidios Dolosos, 2025 (2).pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Análisis de Infracciones a las Leyes, MSP_VF.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
     },
     {
       "file": "ATLAS 2023.pdf",
@@ -683,14 +587,6 @@
     },
     {
       "file": "ATLAS APREHENSIONES MSP 2023.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Atlas Cartográfico Homicidios Delincuencia organizada, 2010-2023.pdf",
       "type": "pdf",
       "records": 0,
       "years": [],
@@ -833,6 +729,214 @@
       ]
     },
     {
+      "file": "Anexo OIJ 2023.pdf",
+      "type": "pdf",
+      "records": 1176,
+      "years": [
+        2023
+      ],
+      "units": [
+        "rate_per_10k"
+      ],
+      "provinces": 7,
+      "checks": {
+        "rows": 467,
+        "columns": [
+          "Asalto",
+          "Homicidio doloso",
+          "Hurto",
+          "Robo",
+          "Robo de vehículo",
+          "Tacha de vehículo",
+          "Violación o tentativa de violación"
+        ],
+        "decimals": 1,
+        "populations": {
+          "confirmed": 434,
+          "unconfirmed": 38
+        },
+        "columnFit": {
+          "Asalto": 1.0,
+          "Homicidio doloso": 0.99,
+          "Hurto": 1.0,
+          "Robo": 1.0,
+          "Robo de vehículo": 1.0,
+          "Tacha de vehículo": 1.0,
+          "Violación o tentativa de violación": 1.0
+        },
+        "brokenColumns": [],
+        "rowsMoved": 412,
+        "rowsMatchPopulation": 378,
+        "rowsBetweenMatches": 55,
+        "rowsTested": 418,
+        "rowsDropped": 34
+      },
+      "notes": [
+        "En la tabla oficial, los números de 412 distritos están en la fila de otro distrito (corridos unas filas). Los devolvimos a su distrito: la población detrás de cada fila lo confirma.",
+        "34 filas no pasan la prueba de población y quedan fuera."
+      ]
+    },
+    {
+      "file": "Análisis de Homicidios Dolosos, 2025 (2).pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de Infracciones a las Leyes, MSP_VF.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de delitos OIJ I trimestre 2025.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de delitos contra la propiedad, 2025.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Análisis de delitos varios, I cuatrimestre de 2026.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Atlas Cartográfico Homicidios Delincuencia organizada, 2010-2023.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Delitos contra la propiedad 2019-2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Documento Indicadores COMESCO_2024_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ICSC 2025_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ICSC_2025_RESUMEN_METODOLOGICO.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "ISC_2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Informe_casos_de_suicidios_del_año_2024_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "JUVENTUDES_Y_VIOLENCIAS_2019_2023_COMESCO.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Mesa Técnica Muertes Accidentes de Tránsito_Presentación.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Mesa Técnica Muertes Accidentes_Final_2.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "PPT_ Informe anual_Investigación de casos de suicidios_2024_web.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Presentación_Indicadores_seguridad_ciudadana_2024.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Trafico y consumo de sustancis ilicitas COMESCO 2025_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "Violencia_contra_las_mujeres_2020_2022_ppt.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
+      "file": "analisis_i_semestre_2020_0.pdf",
+      "type": "pdf",
+      "records": 0,
+      "years": [],
+      "units": [],
+      "provinces": 0
+    },
+    {
       "file": "atlas_2018_0_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -937,22 +1041,6 @@
       "provinces": 0
     },
     {
-      "file": "Delitos contra la propiedad 2019-2024.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Documento Indicadores COMESCO_2024_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "estado_suicidio_cr_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -1017,22 +1105,6 @@
       "provinces": 0
     },
     {
-      "file": "ICSC 2025_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "ICSC_2025_RESUMEN_METODOLOGICO.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "indicadores_seguimiento_violencia_Costa_Rica_web_1.pdf",
       "type": "pdf",
       "records": 0,
@@ -1065,22 +1137,6 @@
       "provinces": 0
     },
     {
-      "file": "Informe_casos_de_suicidios_del_año_2024_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "ISC_2024.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "juventud_y_violencia_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -1089,31 +1145,7 @@
       "provinces": 0
     },
     {
-      "file": "JUVENTUDES_Y_VIOLENCIAS_2019_2023_COMESCO.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "masculinidades_y_tendencias_delictivas_en_costa_rica_1.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Mesa Técnica Muertes Accidentes de Tránsito_Presentación.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Mesa Técnica Muertes Accidentes_Final_2.pdf",
       "type": "pdf",
       "records": 0,
       "years": [],
@@ -1145,14 +1177,6 @@
       "provinces": 0
     },
     {
-      "file": "PPT_ Informe anual_Investigación de casos de suicidios_2024_web.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "ppt_cr_dataccion_5_julio_2022_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -1177,14 +1201,6 @@
       "provinces": 0
     },
     {
-      "file": "Presentación_Indicadores_seguridad_ciudadana_2024.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "resumen_grafico_de_suicidio_en_costa_rica_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -1201,14 +1217,6 @@
       "provinces": 0
     },
     {
-      "file": "Trafico y consumo de sustancis ilicitas COMESCO 2025_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
       "file": "victimizacion_en_la_region_chorotega_2014-2018_24-10-2020_0.pdf",
       "type": "pdf",
       "records": 0,
@@ -1218,14 +1226,6 @@
     },
     {
       "file": "victimizacion_en_la_region_chorotega_2014-2018ppt_0.pdf",
-      "type": "pdf",
-      "records": 0,
-      "years": [],
-      "units": [],
-      "provinces": 0
-    },
-    {
-      "file": "Violencia_contra_las_mujeres_2020_2022_ppt.pdf",
       "type": "pdf",
       "records": 0,
       "years": [],
